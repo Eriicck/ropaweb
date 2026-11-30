@@ -1,0 +1,8 @@
+# Qué puede recorrer Google y dónde está el mapa del sitio
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /carrito
+Disallow: /favoritos
+
+Sitemap: https://ropaaweb.netlify.app/sitemap.xml

@@ -1,0 +1,91 @@
+---
+// Centro de ayuda: cómo comprar, envíos, cambios, pagos y preguntas frecuentes.
+// Los plazos y montos salen de TIENDA (src/lib/tienda.js), así se actualizan solos.
+import Texto from '../layouts/Texto.astro';
+import { TIENDA } from '../lib/tienda.js';
+import { precio } from '../lib/formato.js';
+
+const { politicas: pol } = TIENDA;
+const whatsapp = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(`¡Hola ${TIENDA.nombre}! Tengo una consulta`)}`;
+const numero = TIENDA.whatsapp.replace(/^549(\d{2})(\d{4})(\d{4})$/, '+54 9 $1 $2-$3');
+
+const preguntas = [
+  ['¿Cómo sé qué talle elegir?', `En cada producto hay una "Guía de talles" con las medidas en centímetros. Si dudás entre dos talles, escribinos por WhatsApp y te asesoramos.`],
+  ['¿El precio incluye el envío?', `El envío es gratis en compras desde ${precio(TIENDA.envioGratisDesde)}. Por debajo de ese monto, te confirmamos el costo por WhatsApp según tu zona antes de cerrar el pedido.`],
+  ['¿Cuándo se reserva la prenda?', 'Cuando confirmamos tu pedido por WhatsApp y acordamos el pago. Hasta ese momento el stock puede cambiar.'],
+  ['¿Puedo pagar en cuotas?', `Sí: 3 cuotas sin interés con tarjeta, a través de link de pago. Te lo enviamos por WhatsApp.`],
+  ['¿Puedo cambiar una prenda si no me queda bien?', `Sí, dentro de los ${pol.cambiosDias} días de recibida, sin uso y con su etiqueta. El primer cambio por talle es sin cargo.`],
+  ['Me arrepentí de la compra, ¿qué hago?', `Tenés ${pol.arrepentimientoDias} días corridos desde que recibiste el pedido para arrepentirte. Usá el Botón de arrepentimiento y te devolvemos el dinero.`],
+  ['¿Tienen local?', `Sí, podés retirar tu pedido sin cargo en ${TIENDA.retiro}. Coordinamos día y horario por WhatsApp.`],
+];
+
+// Datos estructurados: Google puede mostrar estas preguntas directamente en los resultados
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: preguntas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+<Texto
+  titulo="Ayuda"
+  descripcion={`Cómo comprar en ${TIENDA.nombre}, envíos, retiro, cambios, formas de pago y preguntas frecuentes.`}
+  bajada="Todo lo que necesitás saber para comprar tranquilo. Si te queda alguna duda, escribinos."
+  indice={[
+    { id: 'como-comprar', texto: 'Cómo comprar' },
+    { id: 'envios', texto: 'Envíos y retiro' },
+    { id: 'pagos', texto: 'Formas de pago' },
+    { id: 'cambios', texto: 'Cambios y devoluciones' },
+    { id: 'preguntas', texto: 'Preguntas frecuentes' },
+    { id: 'contacto', texto: 'Contacto' },
+  ]}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+
+  <h2 id="como-comprar">Cómo comprar</h2>
+  <ol>
+    <li><strong>Elegí tu prenda</strong>, el talle y el color, y tocá "Agregar al carrito".</li>
+    <li>En el <a href="/carrito">carrito</a>, revisá tu pedido y completá tu nombre, teléfono y si querés envío o retiro.</li>
+    <li>Tocá <strong>"Enviar por WhatsApp"</strong>: se abre WhatsApp con tu pedido ya escrito y un código (por ejemplo SC-7KD2QX).</li>
+    <li>Te respondemos para <strong>confirmar stock, el costo de envío si corresponde y la forma de pago</strong>.</li>
+    <li>Una vez acreditado el pago, preparamos tu pedido y te avisamos cuando sale o cuando está listo para retirar.</li>
+  </ol>
+  <p class="caja">El pedido no se cobra en la web: siempre lo confirmamos con vos por WhatsApp antes de cobrar.</p>
+
+  <h2 id="envios">Envíos y retiro</h2>
+  <ul>
+    <li><strong>Envío gratis</strong> en compras desde {precio(TIENDA.envioGratisDesde)}.</li>
+    <li><strong>CABA y GBA:</strong> {pol.envioAmba} desde que se acredita el pago.</li>
+    <li><strong>Resto del país:</strong> por correo, {pol.envioInterior}. Te pasamos el número de seguimiento.</li>
+    <li><strong>Retiro sin cargo</strong> en {TIENDA.retiro}, coordinando día y horario.</li>
+  </ul>
+
+  <h2 id="pagos">Formas de pago</h2>
+  <p>Aceptamos {pol.pagos}. Con tarjeta de crédito, <strong>3 cuotas sin interés</strong>.</p>
+
+  <h2 id="cambios">Cambios y devoluciones</h2>
+  <ul>
+    <li>Tenés <strong>{pol.cambiosDias} días</strong> desde que recibiste el pedido para cambiar una prenda por otro talle, color o producto.</li>
+    <li>La prenda tiene que estar <strong>sin uso, sin lavar y con su etiqueta</strong>.</li>
+    <li>El primer cambio por talle es <strong>sin cargo</strong> en el local. Si es por envío, te informamos el costo por WhatsApp.</li>
+    <li>Si la prenda tiene una <strong>falla</strong>, el cambio o la devolución corren por nuestra cuenta.</li>
+  </ul>
+  <p>
+    Además, por ley, tenés <strong>{pol.arrepentimientoDias} días corridos</strong> para arrepentirte de la compra y pedir la devolución del dinero:
+    usá el <a href="/arrepentimiento">Botón de arrepentimiento</a>.
+  </p>
+
+  <h2 id="preguntas">Preguntas frecuentes</h2>
+  {preguntas.map(([q, a]) => (
+    <details>
+      <summary>{q}</summary>
+      <p>{a}</p>
+    </details>
+  ))}
+
+  <h2 id="contacto">Contacto</h2>
+  <ul>
+    <li><strong>WhatsApp:</strong> <a href={whatsapp} target="_blank" rel="noopener">{numero}</a></li>
+    {TIENDA.email && <li><strong>Email:</strong> <a href={`mailto:${TIENDA.email}`}>{TIENDA.email}</a></li>}
+    <li><strong>Local:</strong> {TIENDA.retiro}</li>
+  </ul>
+</Texto>

@@ -6,6 +6,31 @@ export const TIENDA = {
   envioGratisDesde: 100000,
   retiro: 'Local en Palermo, CABA',
   instagram: 'https://www.instagram.com/', // ← poné acá tu cuenta (ej. https://www.instagram.com/streetcult) y aparece el ícono en el pie
+  email: '', // ← email de contacto (aparece en Ayuda y en los textos legales cuando lo completes)
+
+  // Datos del vendedor que pide la ley de Defensa del Consumidor (se muestran en el pie y en Términos).
+  // Mientras estén vacíos no se muestran. Completalos antes de vender.
+  legal: {
+    razonSocial: '',   // ej. 'Street Cult S.R.L.' o nombre y apellido del monotributista
+    cuit: '',          // ej. '20-12345678-9'
+    domicilio: '',     // domicilio comercial
+  },
+
+  // Políticas que aparecen en Ayuda y Términos. Ajustalas a cómo trabajás de verdad.
+  politicas: {
+    cambiosDias: 30,                       // días para cambiar una prenda
+    arrepentimientoDias: 10,               // días para arrepentirse de la compra (mínimo legal: 10 corridos)
+    envioAmba: '24 a 72 horas hábiles',    // CABA y GBA
+    envioInterior: '3 a 7 días hábiles',   // resto del país, por correo
+    pagos: 'transferencia bancaria, efectivo al retirar o link de pago de Mercado Pago',
+  },
+
+  // Métricas: pegá los códigos y se activan solas (vacío = apagado, no se carga nada).
+  medicion: {
+    ga4: '',                 // Google Analytics 4, ej. 'G-ABC123XYZ'
+    metaPixel: '',           // Pixel de Meta (Facebook/Instagram), ej. '123456789012345'
+    googleVerificacion: '',  // Search Console → "Etiqueta HTML" → solo el valor de content="…"
+  },
 };
 
 // "slug" = cómo aparece la categoría en el link (sin tildes ni eñes)

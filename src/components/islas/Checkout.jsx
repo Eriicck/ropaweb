@@ -3,6 +3,7 @@ import Icono from '../Icono.jsx';
 import { useCarrito, cambiarCantidad, quitar, vaciar, claveItem } from '../../lib/carrito.js';
 import { precio } from '../../lib/formato.js';
 import { nuevoCodigo, guardarPedido } from '../../lib/pedidos.js';
+import { medir } from '../../lib/medir.js';
 
 const CLAVE_DATOS = 'streetcult-datos-v1';
 const VACIOS = { nombre: '', telefono: '', entrega: 'retiro', direccion: '', localidad: '', notas: '' };
@@ -158,12 +159,14 @@ export default function Checkout({ tienda, productosActuales }) {
     e.preventDefault();
     if (!validar()) return;
     setCodigo((c) => c ?? nuevoCodigo());
+    medir('revisar', { valor: total, items });
     setPaso('revisar');
   };
 
   const enviar = () => {
     // WhatsApp se abre YA (si se espera, el celu lo bloquea); el pedido se guarda en paralelo
     window.open(linkWhatsapp(), '_blank', 'noopener');
+    medir('pedido', { valor: total, items });
     guardarPedido({ codigo, datos, items, total }).catch((err) => console.warn('No se guardó el pedido en el panel:', err));
     setPaso('enviado');
   };

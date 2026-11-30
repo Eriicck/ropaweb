@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icono from '../Icono.jsx';
 import { agregar } from '../../lib/carrito.js';
+import { medir } from '../../lib/medir.js';
 
 // Elegir talle + color + cantidad y agregar al carrito, todo en un paso.
 export default function ElegirVariante({ producto }) {
@@ -29,6 +30,7 @@ export default function ElegirVariante({ producto }) {
     if (falta.talle) return grupoTalle.current?.querySelector('button:not([disabled])')?.focus();
     if (falta.color) return grupoColor.current?.querySelector('button')?.focus();
     agregar({ producto, talle, color, cantidad });
+    medir('agregar', { valor: producto.precio * cantidad, items: [{ id: producto.id, nombre: producto.nombre, precio: producto.precio, cantidad, talle, color }] });
     setAgregado(true);
   };
 

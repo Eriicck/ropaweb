@@ -1,0 +1,67 @@
+---
+// Términos y condiciones. Base redactada según la Ley 24.240 (Defensa del Consumidor).
+// Conviene que lo revise un profesional antes de vender. Los datos salen de TIENDA (tienda.js).
+import Texto from '../layouts/Texto.astro';
+import { TIENDA } from '../lib/tienda.js';
+import { precio } from '../lib/formato.js';
+
+const { legal, politicas: pol } = TIENDA;
+const titular = legal.razonSocial || TIENDA.nombre;
+const numero = TIENDA.whatsapp.replace(/^549(\d{2})(\d{4})(\d{4})$/, '+54 9 $1 $2-$3');
+---
+<Texto
+  titulo="Términos y condiciones"
+  descripcion={`Condiciones de compra en ${TIENDA.nombre}: pedidos, precios, pagos, envíos, cambios, arrepentimiento y garantía.`}
+  actualizado="30 de noviembre de 2026"
+  indice={[
+    { id: 'quienes', texto: 'Quiénes somos' },
+    { id: 'pedidos', texto: 'Pedidos' },
+    { id: 'precios', texto: 'Precios y stock' },
+    { id: 'pagos', texto: 'Pagos' },
+    { id: 'envios', texto: 'Envíos' },
+    { id: 'cambios', texto: 'Cambios' },
+    { id: 'arrepentimiento', texto: 'Arrepentimiento' },
+    { id: 'garantia', texto: 'Garantía' },
+    { id: 'reclamos', texto: 'Consultas y reclamos' },
+  ]}
+>
+  <p>Estos términos explican cómo funciona la compra en <strong>{TIENDA.nombre}</strong>. Al hacer un pedido en este sitio, aceptás estas condiciones.</p>
+
+  <h2 id="quienes">1. Quiénes somos</h2>
+  <ul>
+    <li><strong>Titular:</strong> {titular}</li>
+    {legal.cuit && <li><strong>CUIT:</strong> {legal.cuit}</li>}
+    {legal.domicilio && <li><strong>Domicilio:</strong> {legal.domicilio}</li>}
+    <li><strong>WhatsApp:</strong> {numero}</li>
+    {TIENDA.email && <li><strong>Email:</strong> {TIENDA.email}</li>}
+  </ul>
+
+  <h2 id="pedidos">2. Cómo funcionan los pedidos</h2>
+  <p>En este sitio armás tu pedido y lo enviás por WhatsApp. <strong>El envío del pedido no es todavía una compra:</strong> la venta se confirma cuando te respondemos verificando el stock, el costo de envío (si corresponde) y la forma de pago, y vos aceptás.</p>
+  <p>Cada pedido tiene un código (por ejemplo SC-7KD2QX) que sirve para cualquier consulta, cambio o arrepentimiento.</p>
+
+  <h2 id="precios">3. Precios y stock</h2>
+  <p>Los precios están expresados en pesos argentinos e incluyen IVA. Pueden cambiar sin aviso, pero <strong>respetamos el precio que figuraba cuando enviaste el pedido</strong>. El stock que se muestra es orientativo y se confirma al responder tu pedido. Las ofertas valen mientras estén publicadas o hasta agotar stock.</p>
+
+  <h2 id="pagos">4. Pagos</h2>
+  <p>Aceptamos {pol.pagos}. El pedido se prepara una vez acreditado el pago. Nunca te vamos a pedir datos de tu tarjeta por WhatsApp.</p>
+
+  <h2 id="envios">5. Envíos y retiro</h2>
+  <p>Envío gratis en compras desde {precio(TIENDA.envioGratisDesde)}. Plazos estimados desde la acreditación del pago: CABA y GBA {pol.envioAmba}; resto del país {pol.envioInterior}. También podés retirar sin cargo en {TIENDA.retiro}. Los plazos del correo pueden variar por causas ajenas a nosotros.</p>
+
+  <h2 id="cambios">6. Cambios</h2>
+  <p>Podés cambiar una prenda dentro de los <strong>{pol.cambiosDias} días</strong> de recibida, sin uso, sin lavar y con su etiqueta. El primer cambio por talle en el local es sin cargo. Si el producto tiene una falla, los costos corren por nuestra cuenta. Más detalle en <a href="/ayuda#cambios">Ayuda</a>.</p>
+
+  <h2 id="arrepentimiento">7. Derecho de arrepentimiento</h2>
+  <p>Por el artículo 34 de la Ley 24.240, tenés <strong>{pol.arrepentimientoDias} días corridos</strong> desde que recibiste el producto (o desde la compra, lo que ocurra último) para revocar la compra <strong>sin dar motivos y sin costo</strong>. Podés hacerlo desde el <a href="/arrepentimiento">Botón de arrepentimiento</a>. El producto tiene que devolverse en las mismas condiciones en que lo recibiste, y te reintegramos el total pagado por el mismo medio de pago.</p>
+
+  <h2 id="garantia">8. Garantía</h2>
+  <p>Todos los productos tienen la garantía legal que establece la Ley 24.240 por defectos de fabricación. Si encontrás una falla, escribinos con fotos y el código de tu pedido.</p>
+
+  <h2 id="datos">9. Datos personales</h2>
+  <p>Usamos tus datos solo para gestionar tu pedido. Más información en la <a href="/privacidad">Política de privacidad</a>.</p>
+
+  <h2 id="reclamos">10. Consultas y reclamos</h2>
+  <p>Ante cualquier problema, escribinos primero por WhatsApp: lo resolvemos rápido. Si no quedás conforme, podés hacer tu reclamo ante Defensa de las y los Consumidores: <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">para reclamos ingresá acá</a>.</p>
+  <p>Estos términos se rigen por las leyes de la República Argentina.</p>
+</Texto>

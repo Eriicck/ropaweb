@@ -1,0 +1,122 @@
+---
+// Botón de arrepentimiento (Resolución 424/2020, art. 34 Ley 24.240).
+// El formulario genera un código de trámite y envía la solicitud por WhatsApp.
+import Texto from '../layouts/Texto.astro';
+import { TIENDA } from '../lib/tienda.js';
+
+const dias = TIENDA.politicas.arrepentimientoDias;
+---
+<Texto
+  titulo="Botón de arrepentimiento"
+  descripcion={`Arrepentite de tu compra en ${TIENDA.nombre} dentro de los ${dias} días corridos, sin costo y sin dar explicaciones.`}
+  bajada={`Tenés ${dias} días corridos desde que recibiste tu pedido para arrepentirte de la compra, sin costo y sin dar motivos. Completá el formulario y te devolvemos el dinero.`}
+  sinIndexar
+>
+  <form id="arrepentimiento" class="arr-form" novalidate data-whatsapp={TIENDA.whatsapp} data-tienda={TIENDA.nombre}>
+    <div class="campo">
+      <label for="arr-nombre">Nombre y apellido</label>
+      <input id="arr-nombre" name="nombre" class="input" autocomplete="name" required />
+    </div>
+    <div class="arr-dos">
+      <div class="campo">
+        <label for="arr-telefono">Teléfono / WhatsApp</label>
+        <input id="arr-telefono" name="telefono" type="tel" inputmode="tel" class="input" autocomplete="tel" required />
+      </div>
+      <div class="campo">
+        <label for="arr-email">Email (opcional)</label>
+        <input id="arr-email" name="email" type="email" class="input" autocomplete="email" />
+      </div>
+    </div>
+    <div class="arr-dos">
+      <div class="campo">
+        <label for="arr-pedido">Código de pedido (si lo tenés)</label>
+        <input id="arr-pedido" name="pedido" class="input" placeholder="Ej: SC-7KD2QX" autocapitalize="characters" />
+      </div>
+      <div class="campo">
+        <label for="arr-fecha">¿Cuándo recibiste el pedido?</label>
+        <input id="arr-fecha" name="fecha" type="date" class="input" required />
+      </div>
+    </div>
+    <div class="campo">
+      <label for="arr-productos">¿Qué productos querés devolver?</label>
+      <textarea id="arr-productos" name="productos" class="input" rows="3" required></textarea>
+    </div>
+    <p class="arr-error" role="alert" hidden></p>
+    <button type="submit" class="boton boton-primario boton-grande">Enviar solicitud de arrepentimiento</button>
+    <p class="ayuda">Al enviar, se genera tu <strong>código de trámite</strong> y se abre WhatsApp con la solicitud lista. Te confirmamos la recepción dentro de las 24 horas.</p>
+  </form>
+
+  <div id="arr-listo" class="caja arr-listo" hidden tabindex="-1">
+    <h2>Solicitud generada</h2>
+    <p>Tu código de trámite es <strong id="arr-codigo"></strong>. Guardalo.</p>
+    <p>Si WhatsApp no se abrió, tocá este botón para enviar la solicitud:</p>
+    <p><a id="arr-link" class="boton boton-whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a></p>
+  </div>
+
+  <h2>Cómo sigue</h2>
+  <ol>
+    <li>Te confirmamos por WhatsApp que recibimos tu solicitud.</li>
+    <li>Coordinamos la devolución del producto, sin costo para vos, en las mismas condiciones en que lo recibiste.</li>
+    <li>Te reintegramos el total pagado por el mismo medio de pago.</li>
+  </ol>
+</Texto>
+
+<script>
+  const form = document.getElementById('arrepentimiento') as HTMLFormElement;
+  const error = form.querySelector<HTMLElement>('.arr-error')!;
+  const listo = document.getElementById('arr-listo')!;
+  const hoy = new Date().toISOString().slice(0, 10);
+  (form.elements.namedItem('fecha') as HTMLInputElement).max = hoy;
+
+  const codigo = () => {
+    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const azar = crypto.getRandomValues(new Uint32Array(6));
+    return 'ARR-' + Array.from(azar, (n) => letras[n % letras.length]).join('');
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const faltan: string[] = [];
+    if (d.nombre.trim().length < 2) faltan.push('tu nombre');
+    if (d.telefono.replace(/\D/g, '').length < 8) faltan.push('un teléfono válido');
+    if (!d.fecha) faltan.push('la fecha en que recibiste el pedido');
+    if (d.productos.trim().length < 3) faltan.push('qué productos querés devolver');
+    if (faltan.length) {
+      error.textContent = 'Falta completar: ' + faltan.join(', ') + '.';
+      error.hidden = false;
+      return;
+    }
+    error.hidden = true;
+    const cod = codigo();
+    const fecha = d.fecha.split('-').reverse().join('/');
+    const texto = [
+      `Hola ${form.dataset.tienda}. Quiero ejercer mi DERECHO DE ARREPENTIMIENTO (art. 34 Ley 24.240).`,
+      `Código de trámite: ${cod}`,
+      d.pedido.trim() ? `Pedido: ${d.pedido.trim().toUpperCase()}` : '',
+      `Recibí el pedido el: ${fecha}`,
+      `Productos: ${d.productos.trim()}`,
+      `Nombre: ${d.nombre.trim()}`,
+      `Teléfono: ${d.telefono.trim()}`,
+      d.email.trim() ? `Email: ${d.email.trim()}` : '',
+    ].filter(Boolean).join('\n');
+    const link = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(texto)}`;
+    window.open(link, '_blank', 'noopener');
+    document.getElementById('arr-codigo')!.textContent = cod;
+    (document.getElementById('arr-link') as HTMLAnchorElement).href = link;
+    form.hidden = true;
+    listo.hidden = false;
+    listo.focus();
+  });
+</script>
+
+<style>
+  .arr-form { display: grid; gap: 1.25rem; padding: 1.5rem; border: 1px solid var(--linea); border-radius: 0.75rem; margin-bottom: 2rem; }
+  .arr-dos { display: grid; gap: 1.25rem; }
+  @media (min-width: 36rem) { .arr-dos { grid-template-columns: 1fr 1fr; } }
+  .arr-error { color: var(--peligro); font-weight: 600; font-size: var(--t-sm); }
+  .arr-form .boton { justify-self: start; }
+  @media (max-width: 36rem) { .arr-form .boton { justify-self: stretch; } }
+  .arr-listo { margin-bottom: 2rem; }
+  .arr-listo h2 { margin-top: 0; }
+</style>

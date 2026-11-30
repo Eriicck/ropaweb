@@ -1,0 +1,49 @@
+---
+// Política de privacidad. Base redactada según la Ley 25.326 (Protección de Datos Personales).
+// Conviene que la revise un profesional. Los datos salen de TIENDA (tienda.js).
+import Texto from '../layouts/Texto.astro';
+import { TIENDA } from '../lib/tienda.js';
+
+const titular = TIENDA.legal.razonSocial || TIENDA.nombre;
+const numero = TIENDA.whatsapp.replace(/^549(\d{2})(\d{4})(\d{4})$/, '+54 9 $1 $2-$3');
+const conMetricas = Boolean(TIENDA.medicion.ga4 || TIENDA.medicion.metaPixel);
+---
+<Texto
+  titulo="Política de privacidad"
+  descripcion={`Qué datos usa ${TIENDA.nombre}, para qué, dónde se guardan y cómo ejercer tus derechos.`}
+  actualizado="30 de noviembre de 2026"
+  indice={[
+    { id: 'que', texto: 'Qué datos usamos' },
+    { id: 'para-que', texto: 'Para qué' },
+    { id: 'donde', texto: 'Dónde se guardan' },
+    { id: 'navegador', texto: 'Tu navegador' },
+    { id: 'derechos', texto: 'Tus derechos' },
+  ]}
+>
+  <p><strong>{titular}</strong> es responsable de los datos personales que nos das en este sitio. Los cuidamos según la Ley 25.326 de Protección de Datos Personales.</p>
+
+  <h2 id="que">1. Qué datos usamos</h2>
+  <p>Cuando enviás un pedido: <strong>nombre, teléfono, dirección de entrega</strong> (si pedís envío), las prendas elegidas y las aclaraciones que escribas. Para un arrepentimiento, además, los datos que completes en ese formulario.</p>
+  <p>No pedimos ni guardamos datos de tarjetas en este sitio.</p>
+
+  <h2 id="para-que">2. Para qué los usamos</h2>
+  <ul>
+    <li>Confirmar, preparar y entregar tu pedido.</li>
+    <li>Responder consultas, cambios, garantías y arrepentimientos.</li>
+    <li>Cumplir obligaciones legales (por ejemplo, facturación).</li>
+  </ul>
+  <p><strong>No vendemos ni compartimos tus datos</strong> con terceros para publicidad.</p>
+
+  <h2 id="donde">3. Dónde se guardan</h2>
+  <p>Los pedidos se registran en una base de datos de Google Firebase, con acceso restringido solo al equipo de la tienda. Las conversaciones quedan en WhatsApp. Guardamos los datos mientras sean necesarios para las finalidades anteriores.</p>
+
+  <h2 id="navegador">4. Lo que queda en tu navegador</h2>
+  <p>El carrito, tus favoritos y los datos del formulario de compra se guardan <strong>solo en tu dispositivo</strong> (no los vemos) para que no los pierdas al cerrar la página. Los podés borrar limpiando los datos del navegador.</p>
+  {conMetricas && (
+    <p>Usamos herramientas de medición (Google Analytics y/o Pixel de Meta) que registran de forma anónima cómo se usa el sitio, para mejorarlo y medir publicidad.</p>
+  )}
+
+  <h2 id="derechos">5. Tus derechos</h2>
+  <p>Podés pedir <strong>acceder, rectificar, actualizar o eliminar</strong> tus datos escribiéndonos por WhatsApp al {numero}{TIENDA.email && <> o a {TIENDA.email}</>}. El acceso es gratuito en intervalos no menores a seis meses, salvo interés legítimo (art. 14, inc. 3, Ley 25.326).</p>
+  <p class="caja">La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+</Texto>

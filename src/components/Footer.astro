@@ -29,17 +29,28 @@ const instagramReal = /instagram\.com\/[\w.]+/.test(TIENDA.instagram ?? '');
         {CATEGORIAS.map((c) => <li><a href={`/tienda/${c.slug}`}>{c.nombre}</a></li>)}
       </ul>
     </nav>
-    <div>
+    <nav aria-label="Ayuda">
       <h2 class="pie-titulo">Ayuda</h2>
       <ul>
+        <li><a href="/ayuda#como-comprar">Cómo comprar</a></li>
+        <li><a href="/ayuda#envios">Envíos y retiro</a></li>
+        <li><a href="/ayuda#cambios">Cambios y devoluciones</a></li>
+        <li><a href="/ayuda#preguntas">Preguntas frecuentes</a></li>
         <li><a href={`https://wa.me/${TIENDA.whatsapp}`} target="_blank" rel="noopener">Escribinos por WhatsApp</a></li>
-        <li><a href="/carrito">Mi carrito</a></li>
-        <li><span>Retiro: {TIENDA.retiro}</span></li>
       </ul>
-    </div>
+    </nav>
   </div>
   <div class="contenedor pie-legal">
-    <p>© {anio} {TIENDA.nombre}. Todos los derechos reservados.</p>
+    <!-- Botón de arrepentimiento: obligatorio y bien visible (Res. 424/2020) -->
+    <a href="/arrepentimiento" class="pie-arrepentimiento">Botón de arrepentimiento</a>
+    <ul class="pie-legales">
+      <li><a href="/terminos">Términos y condiciones</a></li>
+      <li><a href="/privacidad">Política de privacidad</a></li>
+      <li><a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa de las y los consumidores. Para reclamos ingrese aquí</a></li>
+    </ul>
+    <p>
+      © {anio} {TIENDA.legal?.razonSocial || TIENDA.nombre}{TIENDA.legal?.cuit && ` · CUIT ${TIENDA.legal.cuit}`}{TIENDA.legal?.domicilio && ` · ${TIENDA.legal.domicilio}`}. Todos los derechos reservados.
+    </p>
   </div>
 </footer>
 
@@ -97,5 +108,14 @@ const instagramReal = /instagram\.com\/[\w.]+/.test(TIENDA.instagram ?? '');
   li span { color: var(--pie-suave); }
   li a:hover { color: var(--acento); }
   .pie :focus-visible { outline-color: var(--acento); }
-  .pie-legal { position: relative; border-top: 1px solid var(--pie-linea); padding-block: 1.5rem; font-size: var(--t-xs); color: var(--pie-suave); }
+  .pie-legal { position: relative; display: grid; gap: 1rem; justify-items: start; border-top: 1px solid var(--pie-linea); padding-block: 1.5rem; font-size: var(--t-xs); color: var(--pie-suave); }
+  .pie-arrepentimiento {
+    display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem;
+    border: 2px solid var(--acento); border-radius: var(--radio);
+    color: var(--pie-texto); font-size: var(--t-sm); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none;
+  }
+  .pie-arrepentimiento:hover { background: var(--acento); color: var(--acento-texto); }
+  .pie-legales { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .pie-legales a { min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
+  .pie-legales a:hover { color: var(--acento); }
 </style>
