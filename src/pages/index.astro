@@ -60,7 +60,7 @@ const beneficios = [
 
   {ofertas.length > 0 && (
     <section id="ofertas" class="ofertas" aria-labelledby="t-ofertas">
-      <div class="ofertas-marca" aria-hidden="true"><span>%</span> OFF</div>
+      <div class="ofertas-marca" aria-hidden="true">OFF</div>
       <div class="contenedor">
         <div class="ofertas-cabeza aparecer">
           <p class="ofertas-sello">Hasta -{maxDescuento}% off</p>
@@ -201,7 +201,7 @@ const beneficios = [
     border-bottom: 1px solid var(--linea);
   }
   .ofertas > .contenedor { position: relative; z-index: 1; }
-  /* Marca de agua: "% OFF" gigante en contorno gris muy suave, arriba a la derecha */
+  /* Marca de agua: "OFF" gigante en contorno gris muy suave, arriba a la derecha */
   .ofertas-marca {
     position: absolute;
     top: -0.12em;
@@ -217,7 +217,6 @@ const beneficios = [
     pointer-events: none;
     user-select: none;
   }
-  .ofertas-marca span { -webkit-text-stroke-color: rgb(245 209 15 / 0.55); }
   .ofertas-cabeza { text-align: center; margin-bottom: 1.5rem; }
   .ofertas-sello {
     display: inline-block; margin-bottom: 0.5rem;
