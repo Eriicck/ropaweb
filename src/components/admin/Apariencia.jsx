@@ -155,14 +155,14 @@ export default function Apariencia({ api }) {
           <h3>Fotos de la portada</h3>
           <p className="texto-suave" style={{ fontSize: 'var(--t-sm)' }}>
             Cada foto lleva a su categoría al tocarla. La primera es la protagonista (la grande en el celu).
-            Si no subís una foto propia, se usa la del producto elegido.
+            Si no subís una foto propia, se usa la foto de la categoría.
           </p>
           <div className="adm-fotos" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(12rem, 1fr))' }}>
             {portada.fotos.map((f, i) => {
               const cat = CATEGORIAS.find((c) => c.slug === f.categoria);
               const deLaCat = productos.filter((p) => p.categoria === cat?.nombre);
               const respaldo = productos.find((p) => p.slug === f.producto) ?? deLaCat[0];
-              const vista = f.imagen || respaldo?.fotos?.[0]?.src;
+              const vista = f.imagen || cat?.imagen || respaldo?.fotos?.[0]?.src;
               return (
                 <div className="adm-foto" key={i}>
                   <div className="adm-foto-img">
@@ -178,11 +178,15 @@ export default function Apariencia({ api }) {
                   <select id={`pf-cat-${i}`} className="input" value={f.categoria} onChange={(e) => { setFoto(i, 'categoria', e.target.value); setFoto(i, 'producto', ''); }}>
                     {CATEGORIAS.map((c) => <option key={c.slug} value={c.slug}>Lleva a: {c.nombre}</option>)}
                   </select>
-                  <label className="solo-lectores" htmlFor={`pf-prod-${i}`}>Producto de respaldo de la foto {i + 1}</label>
-                  <select id={`pf-prod-${i}`} className="input" value={f.producto ?? ''} onChange={(e) => setFoto(i, 'producto', e.target.value)}>
-                    <option value="">Foto del 1º producto de la categoría</option>
-                    {deLaCat.map((p) => <option key={p.id} value={p.slug}>Foto de: {p.nombre}</option>)}
-                  </select>
+                  {!cat?.imagen && (
+                    <>
+                      <label className="solo-lectores" htmlFor={`pf-prod-${i}`}>Producto de respaldo de la foto {i + 1}</label>
+                      <select id={`pf-prod-${i}`} className="input" value={f.producto ?? ''} onChange={(e) => setFoto(i, 'producto', e.target.value)}>
+                        <option value="">Foto del 1º producto de la categoría</option>
+                        {deLaCat.map((p) => <option key={p.id} value={p.slug}>Foto de: {p.nombre}</option>)}
+                      </select>
+                    </>
+                  )}
                   {cloudinaryActivo ? (
                     <label className="boton boton-secundario" style={{ cursor: 'pointer' }}>
                       <Icono nombre="subir" /> {subiendo === i ? 'Subiendo…' : f.imagen ? 'Cambiar foto propia' : 'Subir foto propia'}

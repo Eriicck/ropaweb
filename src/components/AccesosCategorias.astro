@@ -17,7 +17,12 @@ const { categorias } = Astro.props; // [{ nombre, href, src, alt, cantidad }]
           <a href={c.href} class="acceso">
             <span class="acceso-foto">
               {c.src
-                ? <img src={c.src} alt="" width="1200" height="1500" loading="lazy" decoding="async" />
+                ? <img
+                    src={c.src}
+                    srcset={c.src.startsWith('/img/categorias/') ? `${c.src.replace(/\.webp$/, '-600.webp')} 600w, ${c.src} 900w` : undefined}
+                    sizes="(min-width: 48rem) 25vw, 70vw"
+                    alt="" width="900" height="1125" loading="lazy" decoding="async"
+                  />
                 : <span class="acceso-sin-foto" aria-hidden="true">{c.nombre}</span>}
             </span>
             <span class="acceso-texto">

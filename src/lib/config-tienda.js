@@ -18,12 +18,15 @@ export async function obtenerConfig() {
 }
 
 // Foto real para cada foto de la portada / acceso de categoría:
-// 1) la imagen propia cargada, 2) la del producto indicado, 3) la del primer producto de la categoría.
+// 1) la imagen propia cargada en el panel, 2) la foto de la categoría (tienda.js),
+// 3) la del producto indicado, 4) la del primer producto de la categoría.
 export function resolverFoto(foto, productos) {
   const cat = CATEGORIAS.find((c) => c.slug === foto.categoria);
   const delaCategoria = productos.filter((p) => p.categoria === cat?.nombre);
   const prod = productos.find((p) => p.slug === foto.producto) ?? delaCategoria[0];
-  const src = foto.imagen || prod?.fotos?.[0]?.src || '';
-  const alt = foto.alt || (foto.imagen ? `Ropa de ${cat?.nombre ?? ''}` : prod?.fotos?.[0]?.alt) || '';
+  const src = foto.imagen || cat?.imagen || prod?.fotos?.[0]?.src || '';
+  const alt = foto.imagen
+    ? (foto.alt || `Ropa de ${cat?.nombre ?? ''}`)
+    : (cat?.imagen ? cat.alt : prod?.fotos?.[0]?.alt) || '';
   return { ...foto, nombre: cat?.nombre ?? foto.categoria, href: `/tienda/${foto.categoria}`, src, alt, cantidad: delaCategoria.length };
 }

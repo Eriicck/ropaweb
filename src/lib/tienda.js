@@ -9,11 +9,13 @@ export const TIENDA = {
 };
 
 // "slug" = cómo aparece la categoría en el link (sin tildes ni eñes)
+// "imagen": foto propia de la categoría (vertical 4:5). Se usa en "Comprá por categoría"
+// y en la portada si en el panel no cargaste otra foto para esa categoría.
 export const CATEGORIAS = [
-  { nombre: 'Hombres', slug: 'hombres' },
-  { nombre: 'Mujer', slug: 'mujer' },
-  { nombre: 'Niños', slug: 'ninos' },
-  { nombre: 'Accesorios', slug: 'accesorios' },
+  { nombre: 'Hombres', slug: 'hombres', imagen: '/img/categorias/hombres.webp', alt: 'Chico con buzo negro con capucha, jean negro holgado y zapatillas blancas y negras, en una plaza de hormigón' },
+  { nombre: 'Mujer', slug: 'mujer', imagen: '/img/categorias/mujer.webp', alt: 'Chica con campera beige, top negro, jean negro ancho y zapatillas blancas y negras, en una plaza de hormigón' },
+  { nombre: 'Niños', slug: 'ninos', imagen: '/img/categorias/ninos.webp', alt: 'Nene con buzo negro y pantalón cargo y nena con buzo beige y jean negro, sonriendo abrazados' },
+  { nombre: 'Accesorios', slug: 'accesorios', imagen: '/img/categorias/accesorios.webp', alt: 'Mochila negra de cuero, gorra negra, reloj plateado, zapatillas grises y cadena sobre un banco de hormigón' },
 ];
 
 export const PRODUCTOS_POR_PAGINA = 8;
