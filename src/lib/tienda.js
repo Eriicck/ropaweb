@@ -34,6 +34,19 @@ export const PORTADA = {
   bajada: 'Ropa técnica para moverte por la ciudad. Elegís, pedís por WhatsApp y te lo llevamos.',
   boton: { texto: 'Comprar ahora', link: '/tienda/todos' },
   botonSecundario: { texto: 'Ver ofertas', link: '/#ofertas' },
+  // CAMPAÑA: si hay fotos acá, la portada usa una foto grande de campaña
+  // (una ancha para PC y una vertical para celu) en vez del mosaico de "fotos".
+  // Para volver al mosaico, dejá "pc" y "celu" vacíos.
+  campana: {
+    pc: '/img/portada/campana-pc-1672.webp',      // horizontal, con lugar libre a la izquierda para el texto
+    pcChica: '/img/portada/campana-pc-1280.webp',
+    celu: '/img/portada/campana-celu-1122.webp',  // vertical 4:5
+    celuChica: '/img/portada/campana-celu-750.webp',
+    respaldo: '/img/portada/campana-celu.jpg',    // para navegadores viejos
+    alt: 'Modelo con buzo negro oversize, jean negro holgado y zapatillas blancas y negras, en una plaza de hormigón',
+    link: '/tienda/hombres',
+    etiqueta: 'Ver el look',
+  },
   fotos: [
     { categoria: 'mujer', imagen: '', alt: '', producto: 'crop-top-technical' },
     { categoria: 'hombres', imagen: '', alt: '', producto: 'cyber-puffer-jacket' },

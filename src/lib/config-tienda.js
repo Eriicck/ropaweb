@@ -8,6 +8,7 @@ export async function obtenerConfig() {
   const portada = { ...PORTADA, ...(fb.portada ?? {}) };
   portada.boton = { ...PORTADA.boton, ...(fb.portada?.boton ?? {}) };
   portada.botonSecundario = { ...PORTADA.botonSecundario, ...(fb.portada?.botonSecundario ?? {}) };
+  portada.campana = { ...PORTADA.campana, ...(fb.portada?.campana ?? {}) };
   // Solo fotos de categorías que existen; si no queda ninguna, las de tienda.js
   const validas = (Array.isArray(portada.fotos) ? portada.fotos : [])
     .filter((f) => CATEGORIAS.some((c) => c.slug === f?.categoria));

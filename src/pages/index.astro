@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
+import PortadaCampana from '../components/PortadaCampana.astro';
 import AccesosCategorias from '../components/AccesosCategorias.astro';
 import GrillaProductos from '../components/GrillaProductos.astro';
 import Reels from '../components/Reels.astro';
@@ -31,7 +32,9 @@ const beneficios = [
 ];
 ---
 <Base>
-  <Portada portada={portada} fotos={fotosPortada} />
+  {portada.campana?.pc && portada.campana?.celu
+    ? <PortadaCampana portada={portada} categorias={accesos} />
+    : <Portada portada={portada} fotos={fotosPortada} />}
 
   <AccesosCategorias categorias={accesos} />
 

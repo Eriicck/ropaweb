@@ -1,0 +1,169 @@
+---
+// Portada de CAMPAÑA: una foto grande, distinta para PC y para celu.
+// · Celu y tablet vertical: foto vertical arriba (de borde a borde) y debajo titular, bajada y botones.
+// · Tablet apaisada y PC: la foto ancha ocupa toda la portada y el texto va encima,
+//   sobre la zona libre de la izquierda.
+import Icono from './Icono.jsx';
+
+const { portada, categorias = [] } = Astro.props; // categorias: [{ nombre, href }] para el índice
+const c = portada.campana;
+const palabras = portada.titulo.trim().split(/\s+/);
+const resaltada = palabras.length > 1 ? palabras.pop() : null;
+---
+<section class="campana" aria-labelledby="t-portada">
+  <a href={c.link} class="campana-foto" aria-label={`${c.etiqueta}: ${c.alt}`}>
+    <picture>
+      <source media="(min-width: 48rem)" srcset={`${c.pcChica} 1280w, ${c.pc} 1672w`} sizes="100vw" width="1672" height="941" />
+      <source srcset={`${c.celuChica} 750w, ${c.celu} 1122w`} sizes="100vw" width="1122" height="1402" />
+      <img src={c.respaldo} alt={c.alt} width="750" height="937" fetchpriority="high" decoding="async" />
+    </picture>
+    <span class="campana-etiqueta">{c.etiqueta} <Icono nombre="flecha" tamano={16} /></span>
+  </a>
+
+  <div class="campana-contenido">
+    <div class="campana-texto">
+      <p class="campana-ante"><span aria-hidden="true"></span>{portada.antetitulo}</p>
+      <h1 id="t-portada" class="campana-titulo">
+        {palabras.join(' ')}{resaltada && <> <span class="campana-resalte">{resaltada}</span></>}
+      </h1>
+      <p class="campana-bajada">{portada.bajada}</p>
+      <div class="campana-botones">
+        <a href={portada.boton.link} class="boton boton-primario campana-cta">{portada.boton.texto} <Icono nombre="flecha" /></a>
+        {portada.botonSecundario?.texto && (
+          <a href={portada.botonSecundario.link} class="campana-secundario">{portada.botonSecundario.texto}</a>
+        )}
+      </div>
+      {categorias.length > 0 && (
+        <ol class="campana-indice" aria-label="Categorías">
+          {categorias.map((cat, i) => (
+            <li><a href={cat.href}><span>{String(i + 1).padStart(2, '0')}</span>{cat.nombre}</a></li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ═════════ Base = CELU ═════════ */
+  .campana { position: relative; isolation: isolate; display: grid; background: var(--fondo); overflow: hidden; }
+
+  .campana-foto { position: relative; display: block; overflow: hidden; color: var(--texto); text-decoration: none; background: #d9d4cc; }
+  /* Alto = pantalla − menú − franja − lugar para titular, bajada y botones (≈19rem) */
+  .campana-foto {
+    height: calc(100vh - var(--alto-header) - 2.375rem - 19.25rem);
+    height: calc(100svh - var(--alto-header) - 2.375rem - 19.25rem);
+    min-height: 12rem; max-height: 44rem;
+  }
+  .campana-foto picture, .campana-foto img { display: block; width: 100%; height: 100%; }
+  .campana-foto img { object-fit: cover; object-position: 50% 62%; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+  .campana-etiqueta {
+    position: absolute; z-index: 1; right: 0.75rem; top: 0.75rem;
+    display: inline-flex; align-items: center; gap: 0.375rem;
+    padding: 0.4375rem 0.875rem; border-radius: 999px;
+    background: rgb(255 255 255 / 0.92); color: var(--texto);
+    font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.12);
+  }
+  .campana-etiqueta :global(svg) { transition: transform 0.25s; }
+  /* Tablet vertical: usa la foto ancha (más alto útil) con el encuadre sobre el modelo */
+  @media (min-width: 48rem) { .campana-foto img { object-position: 82% 40%; } }
+
+  .campana-texto { position: relative; z-index: 2; display: grid; gap: 0.875rem; padding: 1.25rem var(--margen) 1.75rem; }
+  .campana-ante {
+    display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start;
+    margin-top: 1rem; padding: 0.375rem 0.75rem; border-radius: 999px;
+    background: var(--texto); color: var(--fondo);
+    font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .campana-ante > span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--acento); }
+  .campana-titulo {
+    font-size: clamp(2.5rem, 1.6rem + 4.2vw, 3.25rem);
+    font-weight: 900; font-stretch: 112%;
+    line-height: 0.92; letter-spacing: -0.03em; text-transform: uppercase;
+  }
+  .campana-resalte { display: inline-block; margin-top: 0.08em; padding: 0.02em 0.14em 0; background: var(--acento); }
+  .campana-bajada { color: var(--texto-suave); max-width: 30rem; }
+  .campana-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 0.25rem; }
+  .campana-cta { flex: 1 1 100%; min-height: 3.25rem; font-size: var(--t-base); }
+  .campana-cta :global(svg) { transition: transform 0.25s; }
+  .campana-secundario {
+    display: inline-flex; align-items: center; min-height: 2.75rem;
+    font-size: var(--t-sm); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; text-decoration-color: var(--acento);
+  }
+  .campana-secundario:hover { text-decoration-color: var(--texto); }
+  .campana-indice { display: none; }
+  /* En celu el sello no se muestra: le deja el lugar a la foto (el titular ya dice todo) */
+  .campana-ante { display: none; }
+
+  /* Celus muy bajitos: titular más chico para que el botón entre */
+  @media (max-height: 42rem) and (max-width: 47.99rem) {
+    .campana .campana-titulo { font-size: 2.125rem; }
+    .campana-texto { gap: 0.625rem; padding-bottom: 1.25rem; }
+    .campana-bajada { font-size: var(--t-sm); }
+  }
+
+  /* ═════════ TABLET APAISADA y PC: foto ancha de fondo, texto encima a la izquierda ═════════ */
+  @media (min-width: 48rem) and (orientation: landscape), (min-width: 64rem) {
+    .campana {
+      height: clamp(30rem, calc(100vh - var(--alto-header) - 2.375rem), 52rem);
+      height: clamp(30rem, calc(100svh - var(--alto-header) - 2.375rem), 52rem);
+    }
+    .campana-foto { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
+    /* La modelo está a la derecha: se mantiene a la vista aunque la pantalla sea más angosta */
+    .campana-foto img { object-position: 72% 40%; }
+    /* Velo claro a la izquierda para que el texto se lea perfecto sobre el hormigón */
+    .campana-foto::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgb(246 245 242 / 0.94) 0%, rgb(246 245 242 / 0.78) 30%, rgb(246 245 242 / 0.2) 52%, transparent 62%);
+    }
+    .campana-etiqueta { top: auto; bottom: 1.5rem; right: 1.5rem; }
+
+    .campana-contenido {
+      position: relative; z-index: 2; pointer-events: none;
+      display: flex; align-items: center; height: 100%;
+      width: 100%; max-width: var(--ancho); margin-inline: auto; padding-inline: var(--margen);
+    }
+    .campana-texto { pointer-events: auto; padding: 0; gap: 1.125rem; max-width: min(36rem, 46%); }
+    .campana-ante { display: inline-flex; margin-top: 0; }
+    .campana-titulo { font-size: clamp(3.25rem, 1rem + 4.2vw, 5.25rem); }
+    .campana-bajada { color: #3f3f44; font-size: var(--t-lg); }
+    .campana-cta { flex: 0 0 auto; padding-inline: 2rem; }
+    .campana-indice {
+      display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem;
+      list-style: none; margin: 0.75rem 0 0; padding: 1rem 0 0;
+      border-top: 1px solid rgb(20 20 20 / 0.15);
+    }
+    .campana-indice a {
+      display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem;
+      font-size: var(--t-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none;
+      background: linear-gradient(var(--acento), var(--acento)) 0 80% / 0 0.375rem no-repeat;
+      transition: background-size 0.3s;
+    }
+    .campana-indice a span { font-size: var(--t-xs); color: #5e5e63; font-variant-numeric: tabular-nums; }
+    .campana-indice a:hover { background-size: 100% 0.375rem; }
+  }
+
+  /* ═════════ Microinteracciones ═════════ */
+  @media (hover: hover) {
+    .campana-foto:hover img { transform: scale(1.025); }
+    .campana-foto:hover .campana-etiqueta :global(svg),
+    .campana-cta:hover :global(svg) { transform: translateX(0.25rem); }
+  }
+  .campana-foto:focus-visible { outline: 3px solid var(--texto); outline-offset: -3px; }
+
+  /* ═════════ Entrada suave (se apaga con "reducir movimiento") ═════════ */
+  @media (prefers-reduced-motion: no-preference) {
+    .campana-texto > * { animation: campana-sube 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    .campana-texto > :nth-child(2) { animation-delay: 0.08s; }
+    .campana-texto > :nth-child(3) { animation-delay: 0.16s; }
+    .campana-texto > :nth-child(4) { animation-delay: 0.24s; }
+    .campana-texto > :nth-child(5) { animation-delay: 0.32s; }
+    .campana-foto img { animation: campana-foto 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    .campana-etiqueta { animation: campana-sube 0.6s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  }
+  @keyframes campana-sube { from { opacity: 0; transform: translateY(0.75rem); } }
+  @keyframes campana-foto { from { opacity: 0; transform: scale(1.06); } }
+</style>
