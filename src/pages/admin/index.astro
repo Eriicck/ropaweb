@@ -1,0 +1,22 @@
+---
+// Panel de administración. No usa el encabezado ni el pie de la tienda
+// y no aparece en Google (noindex). Todo se dibuja en el navegador.
+import '@fontsource-variable/archivo/wdth.css';
+import '../../styles/global.css';
+import AdminApp from '../../components/admin/AdminApp.jsx';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Panel | Street Cult</title>
+  </head>
+  <body>
+    <AdminApp client:only="react" />
+    <noscript><p style="padding:2rem">El panel necesita JavaScript activado.</p></noscript>
+  </body>
+</html>

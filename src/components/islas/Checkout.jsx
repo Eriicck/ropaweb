@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icono from '../Icono.jsx';
 import { useCarrito, cambiarCantidad, quitar, vaciar, claveItem } from '../../lib/carrito.js';
 import { precio } from '../../lib/formato.js';
+import { nuevoCodigo, guardarPedido } from '../../lib/pedidos.js';
 
 const CLAVE_DATOS = 'streetcult-datos-v1';
 const VACIOS = { nombre: '', telefono: '', entrega: 'retiro', direccion: '', localidad: '', notas: '' };
@@ -12,6 +13,7 @@ export default function Checkout({ tienda, productosActuales }) {
   const [datos, setDatos] = useState(VACIOS);
   const [errores, setErrores] = useState({});
   const [paso, setPaso] = useState('datos'); // datos → revisar → enviado
+  const [codigo, setCodigo] = useState(null); // código del pedido (SC-XXXXXX)
   const revisar = useRef(null);
   const formulario = useRef(null);
 
@@ -78,6 +80,7 @@ export default function Checkout({ tienda, productosActuales }) {
       : `🏪 Retiro en el local (${tienda.retiro})`;
     return [
       `¡Hola ${tienda.nombre}! Quiero hacer este pedido:`,
+      codigo ? `🧾 Pedido ${codigo}` : '',
       '',
       ...lineas,
       '',
@@ -153,11 +156,15 @@ export default function Checkout({ tienda, productosActuales }) {
 
   const irARevisar = (e) => {
     e.preventDefault();
-    if (validar()) setPaso('revisar');
+    if (!validar()) return;
+    setCodigo((c) => c ?? nuevoCodigo());
+    setPaso('revisar');
   };
 
   const enviar = () => {
+    // WhatsApp se abre YA (si se espera, el celu lo bloquea); el pedido se guarda en paralelo
     window.open(linkWhatsapp(), '_blank', 'noopener');
+    guardarPedido({ codigo, datos, items, total }).catch((err) => console.warn('No se guardó el pedido en el panel:', err));
     setPaso('enviado');
   };
 

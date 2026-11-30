@@ -6,7 +6,8 @@ import '../styles/global.css';
 import '../styles/islas.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { TIENDA, PROMO } from '../lib/tienda.js';
+import { TIENDA } from '../lib/tienda.js';
+import { obtenerConfig } from '../lib/config-tienda.js';
 
 interface Props {
   titulo?: string;
@@ -24,6 +25,7 @@ const {
   sinIndexar = false,
 } = Astro.props;
 
+const { promo: PROMO } = await obtenerConfig();
 const tituloCompleto = titulo ? `${titulo} | ${TIENDA.nombre}` : `${TIENDA.nombre} · Ropa urbana`;
 // Dirección limpia para Google y para compartir: sin ".html" ni "/index" al final
 const ruta = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';

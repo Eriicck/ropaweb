@@ -17,9 +17,28 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import datos from '../data/productos.json';
 import { CATEGORIAS } from './tienda.js';
+import { productosDeFirebase } from './firebase/lectura.js';
 
+// Asegura que cada producto tenga la forma completa (por si en el admin quedó algo vacío)
+function normalizar(p) {
+  return {
+    ...p,
+    id: String(p.id),
+    precio: Number(p.precio) || 0,
+    precioAnterior: p.precioAnterior ? Number(p.precioAnterior) : null,
+    talles: Array.isArray(p.talles) ? p.talles : [],
+    colores: Array.isArray(p.colores) ? p.colores : [],
+    stock: p.stock && typeof p.stock === 'object' ? p.stock : {},
+    fotos: Array.isArray(p.fotos) && p.fotos.length ? p.fotos : [{ src: '/favicon.svg', alt: p.nombre ?? '' }],
+    descripcion: p.descripcion ?? '',
+  };
+}
+
+let _todos;
 async function leerTodos() {
-  return datos;
+  // 1º Firebase (lo que cargás en /admin). Si no está o falla: el archivo JSON.
+  _todos ??= (async () => ((await productosDeFirebase()) ?? datos).map(normalizar))();
+  return _todos;
 }
 
 export async function obtenerProductos() {

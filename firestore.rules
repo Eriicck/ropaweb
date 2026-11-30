@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REGLAS DE SEGURIDAD DE LA BASE DE DATOS (Firestore) — Street Cult
+// Son como el portero del edificio: cualquiera puede mirar la vidriera
+// (productos, reels, portada), pero solo vos podés cambiar cosas.
+//
+// IMPORTANTE: reemplazá PEGAR_TU_UID por tu código de usuario de Firebase
+// (Authentication → Users → columna "User UID"). Es un código, no tu email,
+// así no queda tu email a la vista en GitHub.
+// Para varios administradores: ['UID_1', 'UID_2'].
+// ─────────────────────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esAdmin() {
+      return request.auth != null && request.auth.uid in ['PEGAR_TU_UID'];
+    }
+
+    // Vidriera: todos leen, solo el admin escribe
+    match /productos/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /reels/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // Ajustes privados (link de publicación de Netlify): solo el admin
+    match /privado/{id} {
+      allow read, write: if esAdmin();
+    }
+
+    // Pedidos: cualquier cliente puede CREAR uno (desde el checkout),
+    // con forma válida. Solo el admin los ve, cambia o borra.
+    match /pedidos/{codigo} {
+      allow read, update, delete: if esAdmin();
+      allow create: if pedidoValido(codigo);
+    }
+
+    function pedidoValido(codigo) {
+      let d = request.resource.data;
+      return codigo.matches('SC-[A-Z0-9]{6}')
+        && d.codigo == codigo
+        && d.keys().hasOnly(['codigo', 'estado', 'cliente', 'entrega', 'direccion', 'notas', 'items', 'total', 'creado'])
+        && d.estado == 'nuevo'
+        && d.cliente is map
+        && d.cliente.nombre is string && d.cliente.nombre.size() <= 80
+        && d.cliente.telefono is string && d.cliente.telefono.size() <= 30
+        && d.entrega in ['envio', 'retiro']
+        && (d.direccion == null || (d.direccion is string && d.direccion.size() <= 200))
+        && (d.notas == null || (d.notas is string && d.notas.size() <= 500))
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 50
+        && d.total is number && d.total >= 0
+        && d.creado == request.time;
+    }
+  }
+}

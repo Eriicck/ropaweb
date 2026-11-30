@@ -8,9 +8,11 @@
 //   producto: string | null (slug del producto que aparece), activo: boolean }
 // ─────────────────────────────────────────────────────────────────────────────
 import datos from '../data/reels.json';
+import { reelsDeFirebase } from './firebase/lectura.js';
 
 async function leerTodos() {
-  return datos;
+  // 1º Firebase (lo que cargás en /admin). Si no está o falla: el archivo JSON.
+  return (await reelsDeFirebase()) ?? datos;
 }
 
 // Saca el código del video de cualquier link de YouTube:

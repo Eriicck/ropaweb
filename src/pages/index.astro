@@ -4,10 +4,12 @@ import GrillaProductos from '../components/GrillaProductos.astro';
 import Reels from '../components/Reels.astro';
 import Icono from '../components/Icono.jsx';
 import { obtenerProductos, descuento } from '../lib/productos.js';
-import { TIENDA, CATEGORIAS, PORTADA } from '../lib/tienda.js';
+import { TIENDA, CATEGORIAS } from '../lib/tienda.js';
+import { obtenerConfig } from '../lib/config-tienda.js';
 import { precio } from '../lib/formato.js';
 
 const productos = await obtenerProductos();
+const { portada: PORTADA } = await obtenerConfig();
 const novedades = productos.slice(0, 8);
 const ofertas = productos
   .filter((p) => descuento(p) > 0)
