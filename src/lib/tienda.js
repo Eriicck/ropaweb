@@ -2,7 +2,7 @@
 export const TIENDA = {
   nombre: 'Street Cult',
   descripcion: 'Ropa urbana técnica para el día a día. Envíos a todo el país y retiro en Palermo.',
-  whatsapp: '5491124952866',
+  whatsapp: '5491136013353',
   envioGratisDesde: 100000,
   retiro: 'Local en Palermo, CABA',
   instagram: 'https://www.instagram.com/', // ← poné acá tu cuenta (ej. https://www.instagram.com/streetcult) y aparece el ícono en el pie
