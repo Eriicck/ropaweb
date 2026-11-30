@@ -12,7 +12,7 @@ const resaltada = palabras.length > 1 ? palabras.pop() : null;
 ---
 <section class="campana" aria-labelledby="t-portada">
   <!-- La foto NO es un link (solo tiene el efecto al pasar el mouse); el botón "Ver el look" sí -->
-  <div class="campana-foto" style={`--foto-fondo:url('${c.celuChica}')`}>
+  <div class="campana-foto" style={`--foto-fondo:url('${c.celuChica}');--foto-fondo-pc:url('${c.pcChica}')`}>
     <picture>
       <source media="(min-width: 48rem)" srcset={`${c.pcChica} 1280w, ${c.pc} 1672w`} sizes="100vw" width="1672" height="941" />
       <source srcset={`${c.celuChica} 750w, ${c.celu} 1122w`} sizes="100vw" width="1122" height="1402" />
@@ -124,12 +124,17 @@ const resaltada = palabras.length > 1 ? palabras.pop() : null;
 
   /* ═════════ TABLET APAISADA y PC: foto ancha de fondo, texto encima a la izquierda ═════════ */
   @media (min-width: 48rem) and (orientation: landscape), (min-width: 64rem) {
-    /* El alto sigue la forma de la foto (1672 × 941 → 56,28 % del ancho): se ve ENTERA,
-       de la cabeza a las zapatillas, sin recortes arriba ni abajo. Mínimo 30rem. */
-    .campana { height: max(30rem, 56.28vw); }
+    /* La portada NUNCA es más alta que lo que queda de pantalla (así se ve todo sin bajar),
+       ni más alta que la forma de la foto (1672 × 941 → 56,28 % del ancho). Mínimo 30rem. */
+    .campana {
+      height: clamp(30rem, calc(100vh - var(--alto-header) - 2.375rem), 56.28vw);
+      height: clamp(30rem, calc(100svh - var(--alto-header) - 2.375rem), 56.28vw);
+    }
     .campana-foto { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; }
-    /* Si la pantalla es muy angosta y alta, se recorta solo el costado vacío de la izquierda */
-    .campana-foto img { object-fit: cover; object-position: 72% 50%; }
+    /* La foto entra ENTERA (de la cabeza a las zapatillas) pegada a la derecha. Si sobra
+       lugar a la izquierda, se rellena con la misma foto desenfocada (queda bajo el texto). */
+    .campana-foto img { object-fit: contain; object-position: 100% 50%; }
+    .campana-foto::before { display: block; background: var(--foto-fondo-pc) 0% 50% / cover no-repeat; filter: blur(2rem) saturate(0.85); }
     /* Velo claro a la izquierda para que el texto se lea perfecto sobre el hormigón */
     .campana-foto::after {
       content: ''; position: absolute; inset: 0; pointer-events: none;
