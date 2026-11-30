@@ -60,6 +60,7 @@ const beneficios = [
 
   {ofertas.length > 0 && (
     <section id="ofertas" class="ofertas" aria-labelledby="t-ofertas">
+      <div class="ofertas-marca" aria-hidden="true"><span>%</span> OFF</div>
       <div class="contenedor">
         <div class="ofertas-cabeza aparecer">
           <div>
@@ -194,10 +195,30 @@ const beneficios = [
 
   /* ───────── Ofertas: franja destacada justo después de la portada ───────── */
   .ofertas {
+    position: relative;
+    overflow: hidden;
     padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem);
-    background: #fdf4c7;   /* amarillo de marca muy suave */
-    border-bottom: 1px solid #f1e3a0;
+    background: var(--fondo);
+    border-bottom: 1px solid var(--linea);
   }
+  .ofertas > .contenedor { position: relative; z-index: 1; }
+  /* Marca de agua: "% OFF" gigante en contorno gris muy suave, arriba a la derecha */
+  .ofertas-marca {
+    position: absolute;
+    top: -0.12em;
+    right: -0.06em;
+    font-size: clamp(6rem, 3rem + 13vw, 16rem);
+    font-weight: 900;
+    font-stretch: 112%;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 0.09rem rgb(20 20 20 / 0.07);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+  .ofertas-marca span { -webkit-text-stroke-color: rgb(245 209 15 / 0.55); }
   .ofertas-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 2rem; margin-bottom: 2rem; }
   .ofertas-sello {
     display: inline-block; margin-bottom: 0.625rem;
@@ -205,9 +226,14 @@ const beneficios = [
     background: var(--texto); color: var(--acento);
     font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
   }
-  .ofertas-bajada { max-width: 22rem; color: #4d4a3c; }
-  /* Las fotos sobre el amarillo se ven mejor con un marco blanco */
-  .ofertas :global(.tarjeta-foto) { background: #fff; }
+  .ofertas-bajada { max-width: 22rem; color: var(--texto-suave); }
+  /* En tablet, 2 por fila para que 4 ofertas queden parejas (2 + 2) */
+  @media (min-width: 48rem) {
+    .ofertas :global(.grilla) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .ofertas :global(.grilla) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
 
   /* ───────── Resto de la página ───────── */
   .encabezado { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; }

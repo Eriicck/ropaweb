@@ -195,7 +195,7 @@
     "categoria": "Hombres",
     "tipo": "calzado",
     "precio": 120000,
-    "precioAnterior": null,
+    "precioAnterior": 150000,
     "talles": ["39", "40", "41", "42", "43", "44"],
     "colores": [
       { "nombre": "Negro", "hex": "#111111" },
