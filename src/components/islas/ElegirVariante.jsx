@@ -102,10 +102,14 @@ export default function ElegirVariante({ producto }) {
       <div className="aviso-agregado" role="status" aria-live="polite">
         {agregado && (
           <div className="aviso-caja">
-            <p><Icono nombre="check" tamano={20} /> Agregaste {producto.nombre} ({talle} · {color})</p>
+            <span className="aviso-check"><Icono nombre="check" tamano={18} /></span>
+            <p className="aviso-texto">
+              <strong>Agregado al carrito</strong>
+              <span>{producto.nombre} · {talle} · {color}</span>
+            </p>
             <div className="aviso-botones">
-              <a href="/carrito" className="boton boton-primario">Ver carrito y comprar</a>
-              <button type="button" className="boton boton-secundario" onClick={() => setAgregado(false)}>Seguir mirando</button>
+              <button type="button" className="boton boton-secundario" onClick={() => setAgregado(false)}>Seguir</button>
+              <a href="/carrito" className="boton boton-primario">Ver carrito</a>
             </div>
           </div>
         )}

@@ -160,15 +160,40 @@
 .cantidad .boton-icono { border-radius: var(--radio); }
 .cantidad .boton-icono:disabled { opacity: 0.35; cursor: not-allowed; }
 
+/* Aviso "Agregado al carrito": fijo abajo de la pantalla, compacto, no empuja la página */
 .aviso-agregado:empty { display: none; }
-.aviso-caja {
-  padding: 1rem; border: 1px solid var(--linea); border-radius: var(--radio);
-  background: var(--superficie);
+.aviso-agregado {
+  position: fixed; left: 50%; bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 80;
+  width: min(30rem, calc(100% - 1.5rem));
+  transform: translateX(-50%);
 }
-.aviso-caja p { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 600; }
-.aviso-caja p svg { color: var(--destacado); flex-shrink: 0; margin-top: 0.125rem; }
-.aviso-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
-.aviso-botones .boton { flex: 1 1 12rem; }
+.aviso-caja {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.625rem 0.75rem; align-items: center;
+  padding: 0.75rem; border-radius: 0.75rem;
+  background: var(--fondo); border: 1px solid var(--linea);
+  box-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aviso-caja { animation: aviso-sube 0.25s ease-out; }
+}
+@keyframes aviso-sube { from { opacity: 0; transform: translateY(1rem); } }
+.aviso-check {
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--ok); color: #fff;
+}
+.aviso-texto { display: grid; min-width: 0; line-height: 1.3; }
+.aviso-texto strong { font-size: var(--t-sm); }
+.aviso-texto span {
+  font-size: var(--t-xs); color: var(--texto-suave);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.aviso-botones { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.5rem; }
+.aviso-botones .boton { min-height: 2.5rem; padding-inline: 0.75rem; font-size: var(--t-xs); }
+/* En pantallas anchas: todo en un renglón */
+@media (min-width: 30rem) {
+  .aviso-caja { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .aviso-botones { grid-column: auto; grid-template-columns: auto auto; }
+}
 
 /* ───────── Checkout ───────── */
 .checkout { display: grid; gap: 2rem; padding-bottom: 6rem; }
