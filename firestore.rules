@@ -5,7 +5,7 @@ rules_version = '2';
 // Son como el portero del edificio: cualquiera puede mirar la vidriera
 // (productos, reels, portada), pero solo vos podés cambiar cosas.
 //
-// IMPORTANTE: reemplazá PEGAR_TU_UID por tu código de usuario de Firebase
+// El código de abajo es tu usuario de Firebase
 // (Authentication → Users → columna "User UID"). Es un código, no tu email,
 // así no queda tu email a la vista en GitHub.
 // Para varios administradores: ['UID_1', 'UID_2'].
@@ -14,7 +14,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function esAdmin() {
-      return request.auth != null && request.auth.uid in ['PEGAR_TU_UID'];
+      return request.auth != null && request.auth.uid in ['mBVwxbMvw3XqSg2DgZkdZyJQ4h42'];
     }
 
     // Vidriera: todos leen, solo el admin escribe

@@ -30,6 +30,8 @@ export const ERRORES_LOGIN = {
   'auth/network-request-failed': 'Sin conexión. Revisá tu internet y probá de nuevo.',
   'auth/user-disabled': 'Esta cuenta está desactivada.',
   'auth/missing-email': 'Escribí tu email.',
+  'auth/unauthorized-domain': 'Esta dirección web no está autorizada en Firebase. Agregala en Authentication → Configuración → Dominios autorizados.',
+  'auth/operation-not-allowed': 'Falta activar el acceso con correo y contraseña en Firebase (Authentication → Método de acceso).',
 };
 
 // Mensaje claro cuando Firebase rechaza algo (casi siempre: reglas de seguridad)
