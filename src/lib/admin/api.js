@@ -93,7 +93,53 @@ export async function guardarOrden(coleccion, ids) {
 export const guardarConfig = (config) => setDoc(doc(db(), COL.config, 'tienda'), { ...limpio(config), actualizado: serverTimestamp() });
 export const guardarAjustes = (ajustes) => setDoc(doc(db(), COL.privado, 'ajustes'), limpio(ajustes), { merge: true });
 
-export const cambiarEstadoPedido = (id, estado) => updateDoc(doc(db(), COL.pedidos, id), { estado, actualizado: serverTimestamp() });
+// Cuenta del stock (sin tocar la base): mover = -1 descuenta, +1 devuelve.
+// stocks: { [idProducto]: { [talle]: cantidad } }. Nunca deja números negativos.
+export function ajustarStock(stocks, items, mover) {
+  const nuevos = Object.fromEntries(Object.entries(stocks).map(([id, s]) => [id, { ...s }]));
+  const avisos = [];
+  for (const item of items) {
+    const id = String(item.id);
+    if (!nuevos[id]) { avisos.push(`${item.nombre}: ya no existe, no se tocó el stock`); continue; }
+    const actual = Number(nuevos[id][item.talle] ?? 0);
+    const cantidad = Number(item.cantidad) || 0;
+    if (mover < 0 && actual < cantidad) avisos.push(`${item.nombre} talle ${item.talle}: había ${actual} y se pidieron ${cantidad}`);
+    nuevos[id][item.talle] = Math.max(0, actual + mover * cantidad);
+  }
+  return { stocks: nuevos, avisos };
+}
+
+// Estados en los que la mercadería ya está "vendida" (se descuenta del stock)
+export const ESTADOS_CON_STOCK = ['confirmado', 'enviado', 'entregado'];
+
+// Cambia el estado del pedido y ajusta el stock en el mismo paso:
+// - al pasar a confirmado/enviado/entregado → descuenta cada prenda de su talle (una sola vez)
+// - al volver a nuevo o pasar a cancelado → devuelve lo descontado
+// Devuelve { stockDescontado, avisos } para mostrar en el panel.
+export async function cambiarEstadoPedido(pedido, estado) {
+  const yaDescontado = pedido.stockDescontado === true;
+  const debeDescontar = ESTADOS_CON_STOCK.includes(estado);
+  const mover = debeDescontar && !yaDescontado ? -1 : !debeDescontar && yaDescontado ? 1 : 0;
+  const lote = writeBatch(db());
+  const avisos = [];
+
+  if (mover !== 0) {
+    // Se leen los productos actuales para no dejar stock negativo y saltear los que ya no existen
+    const ids = [...new Set((pedido.items ?? []).map((i) => String(i.id)))];
+    const snaps = await Promise.all(ids.map((id) => getDoc(doc(db(), COL.productos, id))));
+    const actuales = Object.fromEntries(snaps.filter((s) => s.exists()).map((s) => [s.id, s.data().stock ?? {}]));
+    const { stocks, avisos: a } = ajustarStock(actuales, pedido.items ?? [], mover);
+    avisos.push(...a);
+    for (const [id, stock] of Object.entries(stocks)) {
+      lote.update(doc(db(), COL.productos, id), { stock, actualizado: serverTimestamp() });
+    }
+  }
+
+  const stockDescontado = mover === -1 ? true : mover === 1 ? false : yaDescontado;
+  lote.update(doc(db(), COL.pedidos, pedido.id), { estado, stockDescontado, actualizado: serverTimestamp() });
+  await lote.commit();
+  return { stockDescontado, movimiento: mover, avisos };
+}
 export const borrarPedido = (id) => deleteDoc(doc(db(), COL.pedidos, id));
 
 // Primera vez: copia a Firebase los productos, reels y portada que hoy están en los archivos

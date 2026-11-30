@@ -46,11 +46,13 @@ export default function Pedidos({ api, alContarNuevos }) {
 
   const cambiarEstado = async (p, estado) => {
     try {
-      await api.cambiarEstadoPedido(p.id, estado);
-      const nueva = pedidos.map((x) => (x.id === p.id ? { ...x, estado } : x));
+      const { stockDescontado, movimiento, avisos } = await api.cambiarEstadoPedido(p, estado);
+      const nueva = pedidos.map((x) => (x.id === p.id ? { ...x, estado, stockDescontado } : x));
       setPedidos(nueva);
       alContarNuevos(nueva.filter((x) => x.estado === 'nuevo').length);
-      toast(`Pedido ${p.codigo}: ${nombreEstado(estado)}`);
+      const stock = movimiento < 0 ? ' · stock descontado' : movimiento > 0 ? ' · stock devuelto' : '';
+      const extra = avisos.length ? ` · Ojo: ${avisos.join('; ')}` : '';
+      toast(`Pedido ${p.codigo}: ${nombreEstado(estado)}${stock}${extra}${movimiento ? '. Tocá "Publicar cambios" para actualizar la tienda.' : ''}`, avisos.length > 0);
     } catch (e) { toast(api.explicarError(e), true); }
   };
 
@@ -73,7 +75,7 @@ export default function Pedidos({ api, alContarNuevos }) {
       <div className="adm-titulo">
         <h1>Pedidos</h1>
         <button type="button" className="boton boton-secundario" onClick={cargar}><Icono nombre="refrescar" /> Actualizar</button>
-        <p>Cada pedido llega acá cuando el cliente toca "Enviar por WhatsApp". El código (SC-…) aparece también en el mensaje que te llega. El stock no se descuenta solo: ajustalo en Productos cuando confirmes la venta.</p>
+        <p>Cada pedido llega acá cuando el cliente toca "Enviar por WhatsApp". El código (SC-…) aparece también en el mensaje que te llega. El stock se maneja solo: al pasar un pedido a <strong>Confirmado</strong> se descuenta, y si lo <strong>cancelás</strong> vuelve. Después tocá <strong>Publicar cambios</strong> en Inicio para que la tienda lo muestre.</p>
       </div>
 
       <div className="adm-herramientas">
@@ -113,6 +115,10 @@ export default function Pedidos({ api, alContarNuevos }) {
                     <p><strong>Teléfono:</strong> {p.cliente?.telefono}</p>
                     {p.direccion && <p><strong>Dirección:</strong> {p.direccion}</p>}
                     {p.notas && <p><strong>Aclaraciones:</strong> {p.notas}</p>}
+                    <p className="texto-suave">
+                      <Icono nombre={p.stockDescontado ? 'check' : 'info'} tamano={14} />{' '}
+                      {p.stockDescontado ? 'Stock descontado de este pedido.' : 'El stock todavía no se descontó (se descuenta al confirmar).'}
+                    </p>
                     <div className="adm-herramientas" style={{ marginBottom: 0 }}>
                       <label className="solo-lectores" htmlFor={`estado-${p.id}`}>Estado del pedido {p.codigo}</label>
                       <select id={`estado-${p.id}`} className="input" value={p.estado} onChange={(e) => cambiarEstado(p, e.target.value)}>
