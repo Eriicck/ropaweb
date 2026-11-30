@@ -25,7 +25,9 @@ const {
 } = Astro.props;
 
 const tituloCompleto = titulo ? `${titulo} | ${TIENDA.nombre}` : `${TIENDA.nombre} · Ropa urbana`;
-const canonica = new URL(Astro.url.pathname, Astro.site);
+// Dirección limpia para Google y para compartir: sin ".html" ni "/index" al final
+const ruta = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const canonica = new URL(ruta, Astro.site);
 const imagenAbsoluta = new URL(imagen, Astro.site);
 ---
 <!doctype html>
