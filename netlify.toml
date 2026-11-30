@@ -1,0 +1,18 @@
+# Configuración para Netlify: cómo armar la web y qué carpeta publicar
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Fotos y archivos con nombre fijo: que el navegador los guarde un tiempo
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
