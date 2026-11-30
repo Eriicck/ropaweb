@@ -20,41 +20,41 @@
   },
   {
     "id": 102,
-    "slug": "cargo-tech-pant",
-    "nombre": "Cargo Tech Pant",
+    "slug": "straight-denim-black",
+    "nombre": "Straight Denim Black",
     "categoria": "Hombres",
     "tipo": "inferior",
     "precio": 72000,
     "precioAnterior": 89000,
     "talles": ["38", "40", "42", "44"],
     "colores": [
-      { "nombre": "Verde oliva", "hex": "#5b5e3a" },
-      { "nombre": "Negro", "hex": "#111111" }
+      { "nombre": "Negro", "hex": "#111111" },
+      { "nombre": "Azul oscuro", "hex": "#2b3447" }
     ],
     "stock": { "38": 3, "40": 5, "42": 0, "44": 2 },
     "fotos": [
       { "src": "/img/productos/cargo-tech-pant.jpg", "alt": "Pantalón oscuro extendido sobre fondo blanco" }
     ],
-    "descripcion": "Pantalón táctico ripstop con múltiples bolsillos."
+    "descripcion": "Jean recto de denim rígido, tiro medio y lavado oscuro."
   },
   {
     "id": 103,
-    "slug": "graphic-tee-chaos",
-    "nombre": "Graphic Tee 'Chaos'",
+    "slug": "graphic-tee-statement",
+    "nombre": "Graphic Tee Statement",
     "categoria": "Hombres",
     "tipo": "superior",
     "precio": 35000,
     "precioAnterior": null,
     "talles": ["S", "M", "L", "XL"],
     "colores": [
-      { "nombre": "Blanco", "hex": "#f4f4f4" },
-      { "nombre": "Negro", "hex": "#111111" }
+      { "nombre": "Negro", "hex": "#111111" },
+      { "nombre": "Blanco", "hex": "#f4f4f4" }
     ],
     "stock": { "S": 10, "M": 12, "L": 8, "XL": 5 },
     "fotos": [
       { "src": "/img/productos/graphic-tee-chaos.jpg", "alt": "Remera negra con texto estampado colgada de una percha" }
     ],
-    "descripcion": "Algodón peinado con estampa puff de alta densidad."
+    "descripcion": "Remera de algodón peinado con frase estampada en el pecho."
   },
   {
     "id": 104,
@@ -115,59 +115,59 @@
   },
   {
     "id": 203,
-    "slug": "oversized-blazer",
-    "nombre": "Oversized Blazer",
+    "slug": "bomber-jacket-terracota",
+    "nombre": "Bomber Jacket Terracota",
     "categoria": "Mujer",
     "tipo": "superior",
     "precio": 95000,
     "precioAnterior": null,
     "talles": ["S", "M", "L"],
     "colores": [
-      { "nombre": "Gris topo", "hex": "#4a4a4a" },
+      { "nombre": "Terracota", "hex": "#b4613f" },
       { "nombre": "Negro", "hex": "#111111" }
     ],
     "stock": { "S": 2, "M": 4, "L": 2 },
     "fotos": [
       { "src": "/img/productos/oversized-blazer.jpg", "alt": "Campera color ladrillo colgada de una percha" }
     ],
-    "descripcion": "Sastrería urbana desestructurada. Hombreras marcadas."
+    "descripcion": "Campera bomber liviana con puños y cintura elastizados y bolsillo en la manga."
   },
   {
     "id": 204,
-    "slug": "biker-shorts-core",
-    "nombre": "Biker Shorts Core",
+    "slug": "short-jogger-core",
+    "nombre": "Short Jogger Core",
     "categoria": "Mujer",
     "tipo": "inferior",
     "precio": 28000,
     "precioAnterior": null,
     "talles": ["S", "M", "L"],
     "colores": [
-      { "nombre": "Negro", "hex": "#111111" }
+      { "nombre": "Gris azulado", "hex": "#6f8191" }
     ],
     "stock": { "S": 6, "M": 8, "L": 4 },
     "fotos": [
       { "src": "/img/productos/biker-shorts-core.jpg", "alt": "Short corto con cintura elástica, vista de cerca" }
     ],
-    "descripcion": "Calza corta ciclista. Lycra opaca de alta duración."
+    "descripcion": "Short de frisa liviana con cintura elástica y bolsillos laterales."
   },
   {
     "id": 301,
-    "slug": "mini-hoodie-essentials",
-    "nombre": "Mini Hoodie Essentials",
+    "slug": "remera-kids-essentials",
+    "nombre": "Remera Kids Essentials",
     "categoria": "Niños",
     "tipo": "superior",
     "precio": 45000,
     "precioAnterior": null,
     "talles": ["4", "6", "8", "10", "12"],
     "colores": [
-      { "nombre": "Gris", "hex": "#8a8a8a" },
-      { "nombre": "Amarillo", "hex": "#f5c518" }
+      { "nombre": "Gris", "hex": "#9a9a9a" },
+      { "nombre": "Blanco", "hex": "#f4f4f4" }
     ],
     "stock": { "4": 3, "6": 4, "8": 4, "10": 2, "12": 0 },
     "fotos": [
       { "src": "/img/productos/mini-hoodie-essentials.jpg", "alt": "Dos chicos sonriendo al aire libre" }
     ],
-    "descripcion": "Buzo con capucha para los más chicos. Algodón hipoalergénico."
+    "descripcion": "Remera de algodón suave para los más chicos. Cómoda para jugar todo el día."
   },
   {
     "id": 302,
@@ -209,21 +209,21 @@
   },
   {
     "id": 402,
-    "slug": "bucket-hat-nylon",
-    "nombre": "Bucket Hat Nylon",
+    "slug": "gorra-essential",
+    "nombre": "Gorra Essential",
     "categoria": "Accesorios",
     "tipo": "accesorios",
     "precio": 22000,
     "precioAnterior": null,
     "talles": ["S/M", "L/XL"],
     "colores": [
-      { "nombre": "Negro", "hex": "#111111" },
-      { "nombre": "Amarillo", "hex": "#f5c518" }
+      { "nombre": "Blanco", "hex": "#f4f4f4" },
+      { "nombre": "Negro", "hex": "#111111" }
     ],
     "stock": { "S/M": 7, "L/XL": 5 },
     "fotos": [
       { "src": "/img/productos/bucket-hat-nylon.jpg", "alt": "Hombre con remera blanca y gorra blanca" }
     ],
-    "descripcion": "Sombrero piluso impermeable."
+    "descripcion": "Gorra de gabardina con visera curva y ajuste trasero."
   }
 ]

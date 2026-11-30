@@ -52,7 +52,7 @@ export const PORTADA = {
   fotos: [
     { categoria: 'mujer', imagen: '', alt: '', producto: 'crop-top-technical' },
     { categoria: 'hombres', imagen: '', alt: '', producto: 'cyber-puffer-jacket' },
-    { categoria: 'accesorios', imagen: '', alt: '', producto: 'bucket-hat-nylon' },
+    { categoria: 'accesorios', imagen: '', alt: '', producto: 'gorra-essential' },
     { categoria: 'ninos', imagen: '', alt: '', producto: 'kids-jogger-fleece' },
   ],
 };
