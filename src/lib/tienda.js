@@ -22,15 +22,22 @@ export const PRODUCTOS_POR_PAGINA = 8;
 export const PROMO = ['Envío gratis desde $100.000', '3 cuotas sin interés', 'Cambios sin cargo'];
 
 // Portada de la página de inicio.
-// - Sin "imagen": se arma sola con fotos de productos alrededor del texto (lista "collage").
-// - Con "imagen" (ej. '/img/portada-ancha.jpg'): usa esa foto ancha de fondo.
-//   Tiene que tener el centro despejado, porque ahí va el texto.
+// "titulo": la última palabra va resaltada en amarillo.
+// "fotos": cada foto lleva a su categoría (slug de CATEGORIAS).
+//   - La 1ª es la PROTAGONISTA: la grande en PC y la única en el celu.
+//   - "imagen": foto propia para la portada (ej. '/img/portada/mujer.jpg', vertical 4:5, mínimo 1200×1500).
+//     Si queda vacía, se usa la foto del producto indicado en "producto" (o el primero de esa categoría).
+//   - "alt": qué se ve en la foto (para Google y personas ciegas).
 export const PORTADA = {
   antetitulo: 'Nueva colección',
   titulo: 'Urban Evolution',
-  bajada: 'Ropa técnica para el caos urbano. Elegís, nos mandás el pedido por WhatsApp y te lo llevamos.',
+  bajada: 'Ropa técnica para moverte por la ciudad. Elegís, pedís por WhatsApp y te lo llevamos.',
   boton: { texto: 'Comprar ahora', link: '/tienda/todos' },
-  imagen: null,
-  imagenAlt: '',
-  collage: ['oversized-heavy-hoodie', 'tactical-sneakers', 'graphic-tee-chaos', 'cargo-tech-pant'],
+  botonSecundario: { texto: 'Ver ofertas', link: '/#ofertas' },
+  fotos: [
+    { categoria: 'mujer', imagen: '', alt: '', producto: 'crop-top-technical' },
+    { categoria: 'hombres', imagen: '', alt: '', producto: 'cyber-puffer-jacket' },
+    { categoria: 'accesorios', imagen: '', alt: '', producto: 'bucket-hat-nylon' },
+    { categoria: 'ninos', imagen: '', alt: '', producto: 'kids-jogger-fleece' },
+  ],
 };

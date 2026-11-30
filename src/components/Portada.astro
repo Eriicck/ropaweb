@@ -1,0 +1,210 @@
+---
+// Portada (hero) de la página de inicio.
+// · Celu: foto protagonista de borde a borde con el titular encima; abajo bajada y botones.
+// · Tablet: texto a la izquierda y foto protagonista a la derecha.
+// · PC: composición editorial asimétrica: texto + foto protagonista (con bloque amarillo)
+//   + dos fotos más chicas. Cada foto es un acceso a su categoría.
+import Icono from './Icono.jsx';
+
+const { portada, fotos } = Astro.props; // fotos ya resueltas (src, alt, href, nombre)
+const [protagonista, ...secundarias] = fotos;
+const palabras = portada.titulo.trim().split(/\s+/);
+const resaltada = palabras.length > 1 ? palabras.pop() : null;
+const numero = (i) => String(i + 1).padStart(2, '0');
+---
+<section class="portada" aria-labelledby="t-portada">
+  <div class="portada-grilla">
+    <div class="portada-texto">
+      <p class="portada-ante"><span aria-hidden="true"></span>{portada.antetitulo}</p>
+      <h1 id="t-portada" class="portada-titulo">
+        {palabras.join(' ')}{resaltada && <> <span class="portada-resalte">{resaltada}</span></>}
+      </h1>
+      <p class="portada-bajada">{portada.bajada}</p>
+      <div class="portada-botones">
+        <a href={portada.boton.link} class="boton boton-primario portada-cta">
+          {portada.boton.texto} <Icono nombre="flecha" />
+        </a>
+        {portada.botonSecundario?.texto && (
+          <a href={portada.botonSecundario.link} class="portada-secundario">{portada.botonSecundario.texto}</a>
+        )}
+      </div>
+      <!-- Índice editorial (solo PC): otro acceso rápido a las categorías de las fotos -->
+      <ol class="portada-indice" aria-label="Categorías destacadas">
+        {fotos.map((f, i) => (
+          <li><a href={f.href}><span>{numero(i)}</span>{f.nombre}</a></li>
+        ))}
+      </ol>
+    </div>
+
+    {protagonista && (
+      <a href={protagonista.href} class="portada-foto portada-foto-principal" aria-label={`Ver ${protagonista.nombre}`}>
+        <img src={protagonista.src} alt={protagonista.alt} width="1200" height="1500" fetchpriority="high" decoding="async" />
+        <span class="portada-etiqueta"><span>{numero(0)}</span>{protagonista.nombre} <Icono nombre="flecha" tamano={18} /></span>
+      </a>
+    )}
+
+    {secundarias.slice(0, 2).map((f, i) => (
+      <a href={f.href} class={`portada-foto portada-foto-${i + 2}`} aria-label={`Ver ${f.nombre}`}>
+        <img src={f.src} alt={f.alt} width="1200" height="1500" loading="eager" decoding="async" />
+        <span class="portada-etiqueta"><span>{numero(i + 1)}</span>{f.nombre} <Icono nombre="flecha" tamano={16} /></span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* ═════════ Base = CELU ═════════
+     Foto protagonista arriba, de borde a borde; el titular va SOBRE la foto. */
+  .portada { position: relative; isolation: isolate; background: var(--fondo); overflow: hidden; }
+  .portada-grilla { display: grid; }
+
+  .portada-foto { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; background: var(--superficie-2); }
+  .portada-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .portada-foto::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 40%); }
+
+  /* Protagonista en celu: alto según la pantalla, para que también se vean titular y botón */
+  /* Alto = pantalla − menú − franja − lugar para titular, bajada y botones (≈19rem) */
+  .portada-foto-principal {
+    grid-row: 1;
+    height: calc(100vh - var(--alto-header) - 2.375rem - 19rem);
+    height: calc(100svh - var(--alto-header) - 2.375rem - 19rem);
+    min-height: 12rem; max-height: 40rem;
+  }
+  /* Celus muy bajitos: titular un poco más chico para que el botón entre */
+  @media (max-height: 42rem) and (max-width: 47.99rem) {
+    .portada-titulo { font-size: 2.125rem; }
+    .portada-texto { gap: 0.625rem; padding-bottom: 1.25rem; }
+    .portada-bajada { font-size: var(--t-sm); }
+  }
+  .portada-foto-principal img { object-position: 50% 20%; }
+
+  /* Etiqueta de categoría sobre cada foto: "01 Mujer →" */
+  .portada-etiqueta {
+    position: absolute; z-index: 1; right: 0.75rem; top: 0.75rem;
+    display: inline-flex; align-items: center; gap: 0.375rem;
+    padding: 0.375rem 0.75rem; border-radius: 999px;
+    background: rgb(255 255 255 / 0.92); color: var(--texto);
+    font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.12);
+  }
+  .portada-etiqueta > span { color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .portada-etiqueta :global(svg) { transition: transform 0.25s; }
+
+  /* Texto: en celu el titular sube y se apoya sobre la parte de abajo de la foto */
+  .portada-texto { grid-row: 2; position: relative; z-index: 2; display: grid; gap: 0.875rem; padding: 0 var(--margen) 1.75rem; }
+  .portada-ante {
+    display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start;
+    margin-top: -2.75rem; padding: 0.375rem 0.75rem; border-radius: 999px;
+    background: var(--texto); color: var(--fondo);
+    font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .portada-ante > span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--acento); }
+  .portada-titulo {
+    font-size: clamp(2.5rem, 1.6rem + 4.2vw, 3rem);
+    font-weight: 900; font-stretch: 112%;
+    line-height: 0.92; letter-spacing: -0.03em; text-transform: uppercase;
+  }
+  .portada-resalte { display: inline-block; margin-top: 0.08em; padding: 0.02em 0.14em 0; background: var(--acento); }
+  .portada-bajada { color: var(--texto-suave); max-width: 30rem; }
+  .portada-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 0.25rem; }
+  .portada-cta { flex: 1 1 100%; min-height: 3.25rem; font-size: var(--t-base); }
+  .portada-cta :global(svg) { transition: transform 0.25s; }
+  .portada-secundario {
+    display: inline-flex; align-items: center; min-height: 2.75rem;
+    font-size: var(--t-sm); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; text-decoration-color: var(--acento);
+  }
+  .portada-secundario:hover { text-decoration-color: var(--texto); }
+
+  /* En celu no se muestran las fotos chicas ni el índice (están en "Categorías", justo abajo) */
+  .portada-foto-2, .portada-foto-3, .portada-indice { display: none; }
+
+  /* ═════════ TABLET APAISADA: texto a la izquierda, protagonista a la derecha ═════════
+     (las tablets verticales usan la composición del celu, con la foto más grande) */
+  @media (min-width: 48rem) and (orientation: landscape), (min-width: 64rem) {
+    .portada-grilla {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      align-items: center; gap: 2.5rem;
+      max-width: var(--ancho); margin-inline: auto;
+      padding: 2.5rem var(--margen);
+    }
+    .portada-texto { grid-row: 1; grid-column: 1; padding: 0; gap: 1.125rem; }
+    .portada-ante { margin-top: 0; }
+    .portada-titulo { font-size: clamp(3rem, 1.5rem + 3.6vw, 4.25rem); }
+    .portada-cta { flex: 0 0 auto; padding-inline: 2rem; }
+    .portada-foto-principal {
+      grid-row: 1; grid-column: 2;
+      height: auto; max-height: none; min-height: 0; aspect-ratio: 4 / 5;
+      border-radius: 0.5rem; overflow: visible;
+    }
+    .portada-foto-principal img { border-radius: 0.5rem; }
+    .portada-foto-principal::after { border-radius: 0.5rem; }
+    /* Bloque amarillo detrás de la protagonista: el toque editorial de la marca */
+    .portada-foto-principal::before {
+      content: ''; position: absolute; z-index: -1; inset: 1.25rem -1.25rem -1.25rem 1.25rem;
+      background: var(--acento); border-radius: 0.5rem;
+    }
+    .portada-foto-principal .portada-etiqueta { top: auto; right: auto; left: 1rem; bottom: 1rem; }
+  }
+
+  /* ═════════ PC: composición editorial asimétrica ═════════ */
+  @media (min-width: 64rem) {
+    .portada-grilla {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 1.25rem 1.5rem;
+      /* Alto: lo que queda de pantalla debajo del menú y la franja, con topes */
+      height: clamp(32rem, calc(100vh - var(--alto-header) - 2.375rem), 46rem);
+      height: clamp(32rem, calc(100svh - var(--alto-header) - 2.375rem), 46rem);
+      padding-block: 2rem 2.5rem;
+      align-items: stretch;
+    }
+    .portada-texto { grid-row: 1 / 3; align-self: center; padding-right: 1rem; }
+    .portada-titulo { font-size: clamp(3.25rem, 1rem + 3.6vw, 4.75rem); }
+    .portada-indice { display: flex; }
+    /* La protagonista ocupa las dos filas y baja un poco: asimetría */
+    .portada-foto-principal { grid-column: 2; grid-row: 1 / 3; aspect-ratio: auto; margin-top: 1.5rem; }
+    .portada-foto-2, .portada-foto-3 { display: block; grid-column: 3; border-radius: 0.5rem; }
+    .portada-foto-2 { grid-row: 1; margin-bottom: 1.5rem; }
+    .portada-foto-3 { grid-row: 2; margin-top: -1.5rem; margin-bottom: 1.5rem; }
+    .portada-foto-2 .portada-etiqueta, .portada-foto-3 .portada-etiqueta { top: auto; right: auto; left: 0.75rem; bottom: 0.75rem; }
+  }
+
+  /* Índice editorial: 01 Mujer · 02 Hombres · … */
+  .portada-indice {
+    list-style: none; margin: 1rem 0 0; padding: 1.25rem 0 0; gap: 1.5rem; flex-wrap: wrap;
+    border-top: 1px solid var(--linea);
+  }
+  .portada-indice a {
+    display: inline-flex; align-items: baseline; gap: 0.375rem; min-height: 2.75rem; align-items: center;
+    font-size: var(--t-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none;
+    background: linear-gradient(var(--acento), var(--acento)) 0 85% / 0 0.375rem no-repeat;
+    transition: background-size 0.3s;
+  }
+  .portada-indice a span { font-size: var(--t-xs); color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .portada-indice a:hover { background-size: 100% 0.375rem; }
+
+  /* ═════════ Microinteracciones ═════════ */
+  @media (hover: hover) {
+    .portada-foto:hover img { transform: scale(1.045); }
+    .portada-foto:hover .portada-etiqueta :global(svg) { transform: translateX(0.25rem); }
+    .portada-cta:hover :global(svg) { transform: translateX(0.25rem); }
+  }
+  .portada-foto:focus-visible { outline: 3px solid var(--texto); outline-offset: 4px; }
+
+  /* ═════════ Entrada: suave y corta (se apaga con "reducir movimiento") ═════════ */
+  @media (prefers-reduced-motion: no-preference) {
+    .portada-texto > * { animation: portada-sube 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    .portada-texto > :nth-child(2) { animation-delay: 0.06s; }
+    .portada-texto > :nth-child(3) { animation-delay: 0.12s; }
+    .portada-texto > :nth-child(4) { animation-delay: 0.18s; }
+    .portada-texto > :nth-child(5) { animation-delay: 0.24s; }
+    .portada-foto img { animation: portada-foto 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    .portada-foto-2 img { animation-delay: 0.1s; }
+    .portada-foto-3 img { animation-delay: 0.2s; }
+    .portada-foto-principal::before { animation: portada-bloque 0.7s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  }
+  @keyframes portada-sube { from { opacity: 0; transform: translateY(0.75rem); } }
+  @keyframes portada-foto { from { opacity: 0; transform: scale(1.06); } }
+  @keyframes portada-bloque { from { opacity: 0; transform: translate(-1.25rem, -1.25rem); } }
+</style>
