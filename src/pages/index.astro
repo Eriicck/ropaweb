@@ -1,0 +1,227 @@
+---
+import Base from '../layouts/Base.astro';
+import GrillaProductos from '../components/GrillaProductos.astro';
+import Reels from '../components/Reels.astro';
+import Icono from '../components/Icono.jsx';
+import { obtenerProductos, descuento } from '../lib/productos.js';
+import { TIENDA, CATEGORIAS, PORTADA } from '../lib/tienda.js';
+import { precio } from '../lib/formato.js';
+
+const productos = await obtenerProductos();
+const novedades = productos.slice(0, 8);
+const ofertas = productos
+  .filter((p) => descuento(p) > 0)
+  .sort((a, b) => descuento(b) - descuento(a));
+const maxDescuento = ofertas.length ? descuento(ofertas[0]) : 0;
+const categorias = CATEGORIAS.map((c) => ({
+  ...c,
+  foto: productos.find((p) => p.categoria === c.nombre)?.fotos[0],
+  cantidad: productos.filter((p) => p.categoria === c.nombre).length,
+}));
+// Prendas que rodean el texto de la portada (si no hay imagen ancha)
+const collage = PORTADA.collage
+  .map((slug) => productos.find((p) => p.slug === slug))
+  .filter(Boolean)
+  .slice(0, 4);
+const [palabra1, ...resto] = PORTADA.titulo.split(' ');
+const beneficios = [
+  { icono: 'camion', texto: `Envío gratis +${precio(TIENDA.envioGratisDesde)}` },
+  { icono: 'escudo', texto: 'Cambios sin cargo' },
+  { icono: 'local', texto: 'Retiro en Palermo' },
+];
+---
+<Base>
+  <section class:list={['hero', { 'hero-con-imagen': PORTADA.imagen }]} aria-labelledby="t-portada">
+    {PORTADA.imagen ? (
+      <img class="hero-fondo" src={PORTADA.imagen} alt={PORTADA.imagenAlt} width="2400" height="1000" fetchpriority="high" />
+    ) : (
+      <div class="hero-collage" aria-hidden="true">
+        {collage.map((p, i) => (
+          <a href={`/producto/${p.slug}`} class={`hero-prenda hero-prenda-${i + 1}`} tabindex="-1">
+            <img src={p.fotos[0].src} alt="" width="1200" height="1500" fetchpriority={i < 2 ? 'high' : undefined} />
+          </a>
+        ))}
+      </div>
+    )}
+
+    <div class="hero-texto aparecer">
+      <p class="hero-ante">{PORTADA.antetitulo}</p>
+      <h1 id="t-portada" class="hero-titulo">{palabra1}{resto.length > 0 && <><br /><span>{resto.join(' ')}</span></>}</h1>
+      <p class="hero-bajada">{PORTADA.bajada}</p>
+      <a href={PORTADA.boton.link} class="boton boton-primario hero-boton">{PORTADA.boton.texto} <Icono nombre="flecha" /></a>
+    </div>
+  </section>
+
+  <ul class="beneficios" aria-label="Beneficios">
+    {beneficios.map((b) => (
+      <li><Icono nombre={b.icono} tamano={26} /><span>{b.texto}</span></li>
+    ))}
+  </ul>
+
+  {ofertas.length > 0 && (
+    <section id="ofertas" class="ofertas" aria-labelledby="t-ofertas">
+      <div class="contenedor">
+        <div class="ofertas-cabeza aparecer">
+          <div>
+            <p class="ofertas-sello">Hasta -{maxDescuento}% off</p>
+            <h2 id="t-ofertas" class="titulo">Ofertas de la semana</h2>
+          </div>
+          <p class="ofertas-bajada">Precios rebajados por tiempo limitado, hasta agotar stock.</p>
+        </div>
+        <GrillaProductos productos={ofertas} />
+      </div>
+    </section>
+  )}
+
+  <section class="seccion" aria-labelledby="t-categorias">
+    <div class="contenedor">
+      <h2 id="t-categorias" class="titulo aparecer">Categorías</h2>
+      <ul class="categorias">
+        {categorias.map((c, i) => (
+          <li class="aparecer" style={`--retraso:${i * 60}ms`}>
+            <a href={`/tienda/${c.slug}`} class="categoria">
+              {c.foto && <img src={c.foto.src} alt="" width="1200" height="1500" loading="lazy" />}
+              <span class="categoria-nombre">{c.nombre} <Icono nombre="flecha" /></span>
+              <span class="categoria-cant">{c.cantidad} {c.cantidad === 1 ? 'producto' : 'productos'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-novedades">
+    <div class="contenedor">
+      <div class="encabezado aparecer">
+        <h2 id="t-novedades" class="titulo">Lo nuevo</h2>
+        <a href="/tienda/todos" class="ver-todo">Ver todo <Icono nombre="flecha" tamano={20} /></a>
+      </div>
+      <GrillaProductos productos={novedades} />
+    </div>
+  </section>
+
+  <Reels />
+</Base>
+
+<style>
+  /* ───────── Portada ───────── */
+  .hero {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding: 2.5rem var(--margen) 2rem;
+    /* Ocupa toda la pantalla menos el menú y la franja amarilla (svh: alto real visible en el celu) */
+    min-height: calc(100vh - var(--alto-header) - 2.375rem);
+    min-height: calc(100svh - var(--alto-header) - 2.375rem);
+    align-content: center;
+    background: var(--superficie);
+    overflow: hidden;
+    text-align: center;
+  }
+  .hero-texto { position: relative; z-index: 1; display: grid; justify-items: center; gap: 1rem; max-width: 34rem; margin-inline: auto; }
+  .hero-ante { font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .hero-titulo {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);   /* 36 → 60 px: es el único título grande */
+    font-weight: 900;
+    font-stretch: 110%;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .hero-titulo span { display: inline-block; padding: 0 0.12em; background: var(--acento); }
+  .hero-bajada { max-width: 28rem; color: var(--texto-suave); }
+  .hero-boton { min-height: 3.25rem; padding-inline: 2rem; font-size: var(--t-base); margin-top: 0.5rem; }
+
+  /* Collage de prendas: en el celu, una fila debajo del texto */
+  .hero-collage { order: 2; display: flex; justify-content: center; padding-inline: 0.5rem; }
+  .hero-prenda {
+    display: block; width: 31%; max-width: 11rem;
+    padding: 0.375rem; background: #fff; border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.12);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .hero-prenda img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0.25rem; }
+  .hero-prenda-1 { transform: rotate(-6deg); }
+  .hero-prenda-2 { transform: rotate(3deg) translateY(0.75rem); margin-inline: -0.75rem; z-index: 1; }
+  .hero-prenda-3 { transform: rotate(7deg); }
+  .hero-prenda-4 { display: none; }
+
+  /* En PC: prendas alrededor del texto, como sobre una mesa */
+  @media (min-width: 72rem) {
+    .hero {
+      display: grid; place-items: center;
+      padding-block: 3rem;
+    }
+    .hero-texto { max-width: min(32rem, 36%); }
+    .hero-collage { position: absolute; inset: 0; display: block; padding: 0; }
+    .hero-prenda { position: absolute; max-width: none; padding: 0.5rem; }
+    .hero-prenda-1 { width: 21%; left: 4%; top: 9%; transform: rotate(-7deg); }
+    .hero-prenda-2 { width: 14%; left: 12%; bottom: 7%; margin: 0; transform: rotate(6deg); }
+    .hero-prenda-3 { width: 19%; right: 5%; top: 8%; transform: rotate(6deg); }
+    .hero-prenda-4 { display: block; width: 14%; right: 12%; bottom: 6%; transform: rotate(-5deg); }
+    .hero-prenda:hover { transform: rotate(0deg) scale(1.03); z-index: 2; }
+  }
+  @media (min-width: 72rem) and (prefers-reduced-motion: reduce) {
+    .hero-prenda:hover { transform: none; }
+  }
+
+  /* Con imagen ancha propia */
+  .hero-con-imagen { padding: 0 0 2rem; }
+  .hero-fondo { order: 2; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .hero-con-imagen .hero-texto { padding: 2.5rem var(--margen) 0; }
+  @media (min-width: 72rem) {
+    .hero-con-imagen { padding: 3rem 0; }
+    .hero-fondo { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+    .hero-con-imagen .hero-texto { padding: 0; }
+  }
+
+  /* ───────── Beneficios ───────── */
+  .beneficios {
+    list-style: none; margin: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem;
+    max-width: 56rem; margin-inline: auto;
+    padding: 1.5rem var(--margen);
+    border-bottom: 1px solid var(--linea);
+  }
+  .beneficios li {
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    text-align: center; font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  @media (min-width: 48rem) {
+    .beneficios { padding-block: 2rem; }
+    .beneficios li { font-size: var(--t-sm); }
+  }
+
+  /* ───────── Ofertas: franja destacada justo después de la portada ───────── */
+  .ofertas {
+    padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+    background: #fdf4c7;   /* amarillo de marca muy suave */
+    border-bottom: 1px solid #f1e3a0;
+  }
+  .ofertas-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 2rem; margin-bottom: 2rem; }
+  .ofertas-sello {
+    display: inline-block; margin-bottom: 0.625rem;
+    padding: 0.25rem 0.625rem; border-radius: 999px;
+    background: var(--texto); color: var(--acento);
+    font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .ofertas-bajada { max-width: 22rem; color: #4d4a3c; }
+  /* Las fotos sobre el amarillo se ven mejor con un marco blanco */
+  .ofertas :global(.tarjeta-foto) { background: #fff; }
+
+  /* ───────── Resto de la página ───────── */
+  .encabezado { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; }
+  .ver-todo { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .ver-todo:hover { text-decoration: underline; }
+
+  .categorias { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 56rem) { .categorias { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
+  .categoria { position: relative; display: block; color: #fff; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radio); text-decoration: none; background: var(--superficie); }
+  .categoria img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .categoria::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.75), transparent 55%); }
+  .categoria-nombre, .categoria-cant { position: absolute; left: 1rem; z-index: 1; }
+  .categoria-nombre { bottom: 2.25rem; right: 0.75rem; display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--t-lg); font-weight: 800; text-transform: uppercase; overflow-wrap: anywhere; }
+  @media (min-width: 36rem) { .categoria-nombre { font-size: var(--t-xl); } }
+  .categoria-cant { bottom: 1rem; font-size: var(--t-sm); color: #e4e4e7; }
+  @media (hover: hover) { .categoria:hover img { transform: scale(1.05); } }
+</style>

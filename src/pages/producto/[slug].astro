@@ -1,0 +1,138 @@
+---
+// Ficha de cada producto con su propio link: /producto/oversized-heavy-hoodie
+import Base from '../../layouts/Base.astro';
+import GrillaProductos from '../../components/GrillaProductos.astro';
+import GuiaTalles from '../../components/GuiaTalles.astro';
+import AccionesProducto from '../../components/AccionesProducto.astro';
+import Icono from '../../components/Icono.jsx';
+import GaleriaZoom from '../../components/islas/GaleriaZoom.jsx';
+import ElegirVariante from '../../components/islas/ElegirVariante.jsx';
+import { obtenerProductos, obtenerRelacionados, descuento, stockTotal } from '../../lib/productos.js';
+import { TIENDA, CATEGORIAS } from '../../lib/tienda.js';
+import { precio } from '../../lib/formato.js';
+
+export async function getStaticPaths() {
+  const productos = await obtenerProductos();
+  return productos.map((p) => ({ params: { slug: p.slug }, props: { producto: p } }));
+}
+
+const { producto } = Astro.props;
+const relacionados = await obtenerRelacionados(producto);
+const off = descuento(producto);
+const hayStock = stockTotal(producto) > 0;
+const cat = CATEGORIAS.find((c) => c.nombre === producto.categoria);
+const descripcionSeo = `${producto.nombre} a ${precio(producto.precio)}. ${producto.descripcion} Talles ${producto.talles.join(', ')}. Pedilo por WhatsApp.`;
+
+// Datos estructurados: ayudan a que Google muestre precio y stock en los resultados
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: producto.nombre,
+  description: producto.descripcion,
+  image: producto.fotos.map((f) => new URL(f.src, Astro.site).href),
+  sku: String(producto.id),
+  category: producto.categoria,
+  brand: { '@type': 'Brand', name: TIENDA.nombre },
+  offers: {
+    '@type': 'Offer',
+    url: new URL(`/producto/${producto.slug}`, Astro.site).href,
+    priceCurrency: 'ARS',
+    price: producto.precio,
+    availability: hayStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+  },
+};
+---
+<Base titulo={producto.nombre} descripcion={descripcionSeo} imagen={producto.fotos[0].src} tipo="product">
+  <Fragment slot="head">
+    <meta property="product:price:amount" content={String(producto.precio)} />
+    <meta property="product:price:currency" content="ARS" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="contenedor ficha-contenedor">
+    <nav class="migas" aria-label="Estás en">
+      <ol>
+        <li><a href="/">Inicio</a></li>
+        {cat && <li><a href={`/tienda/${cat.slug}`}>{cat.nombre}</a></li>}
+        <li aria-current="page">{producto.nombre}</li>
+      </ol>
+    </nav>
+
+    <div class="ficha">
+      <div class="ficha-galeria">
+        <GaleriaZoom client:visible fotos={producto.fotos} />
+      </div>
+
+      <div class="ficha-info">
+        <p class="antetitulo">{producto.categoria}</p>
+        <div class="ficha-titulo">
+          <h1 class="ficha-nombre">{producto.nombre}</h1>
+          <AccionesProducto producto={producto} variante="ficha" />
+        </div>
+        <p class="ficha-precio">
+          <span class="precio">{precio(producto.precio)}</span>
+          {off > 0 && (
+            <>
+              <span class="precio-anterior">{precio(producto.precioAnterior)}</span>
+              <span class="etiqueta">-{off}%</span>
+            </>
+          )}
+        </p>
+        <p class="texto-suave ficha-cuotas">3 cuotas sin interés de {precio(Math.ceil(producto.precio / 3))}</p>
+
+        <div class="ficha-comprar">
+          <ElegirVariante client:load producto={producto} />
+        </div>
+
+        <div class="ficha-detalle">
+          <h2>Descripción</h2>
+          <p>{producto.descripcion}</p>
+        </div>
+
+        <ul class="ficha-beneficios">
+          <li><Icono nombre="camion" /> Envío gratis desde {precio(TIENDA.envioGratisDesde)}</li>
+          <li><Icono nombre="local" /> Retiro gratis: {TIENDA.retiro}</li>
+          <li><Icono nombre="escudo" /> Cambios sin cargo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <section class="seccion" aria-labelledby="t-relacionados">
+    <div class="contenedor">
+      <h2 id="t-relacionados" class="titulo aparecer relacionados-titulo">También te puede gustar</h2>
+      <GrillaProductos productos={relacionados} />
+    </div>
+  </section>
+
+  <GuiaTalles inicial={producto.tipo} />
+</Base>
+
+<style>
+  .ficha-contenedor { padding-top: 0.5rem; }
+  .migas ol { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; list-style: none; margin: 0 0 0.75rem; padding: 0; font-size: var(--t-sm); color: var(--texto-suave); }
+  .migas li + li::before { content: '/'; margin-right: 0.5rem; opacity: 0.5; }
+  .migas a { display: inline-block; padding-block: 0.375rem; text-decoration: none; }
+  .migas a:hover { color: var(--texto); text-decoration: underline; }
+  .migas [aria-current] { padding-block: 0.375rem; color: var(--texto); }
+
+  .ficha { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 56rem) {
+    .ficha { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
+    .ficha-galeria { position: sticky; top: calc(var(--alto-header) + 1.5rem); }
+  }
+  .ficha-info { display: grid; gap: 0.5rem; align-content: start; }
+  .ficha-info > .antetitulo { margin-bottom: 0; }
+  .ficha-titulo { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .ficha-nombre { font-size: var(--t-titulo); font-stretch: 104%; text-transform: uppercase; }
+  .ficha-precio { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-size: var(--t-xl); }
+  .ficha-precio .precio-anterior { font-size: var(--t-lg); }
+  .ficha-cuotas { font-size: var(--t-sm); }
+  .ficha-comprar { margin-top: 0.5rem; padding-top: 1.25rem; border-top: 1px solid var(--linea); }
+  .ficha-detalle { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--linea); }
+  .ficha-detalle h2 { font-size: var(--t-sm); text-transform: uppercase; letter-spacing: 0.1em; color: var(--texto-suave); margin-bottom: 0.5rem; }
+  .ficha-beneficios { list-style: none; margin: 1rem 0 0; padding: 1.25rem; display: grid; gap: 0.875rem; background: var(--superficie); border-radius: var(--radio); font-size: var(--t-sm); }
+  .ficha-beneficios li { display: flex; align-items: center; gap: 0.75rem; }
+  .ficha-beneficios :global(svg) { color: var(--destacado); flex-shrink: 0; }
+  .relacionados-titulo { margin-bottom: 2rem; }
+</style>

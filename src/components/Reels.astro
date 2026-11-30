@@ -1,0 +1,126 @@
+---
+// Sección de reels (videos verticales de YouTube).
+// Para que la página cargue rápido, al principio solo se ve la portada del video;
+// el reproductor de YouTube se carga recién cuando la persona toca "play".
+import Icono from './Icono.jsx';
+import { obtenerReels } from '../lib/reels.js';
+import { obtenerProductos } from '../lib/productos.js';
+
+const reels = await obtenerReels();
+const productos = await obtenerProductos();
+const nombreDe = (slug) => productos.find((p) => p.slug === slug)?.nombre;
+---
+{reels.length > 0 && (
+  <section class="seccion reels" aria-labelledby="t-reels">
+    <div class="contenedor">
+      <div class="reels-cabeza aparecer">
+        <div>
+          <p class="antetitulo">En movimiento</p>
+          <h2 id="t-reels" class="titulo">Inspirate</h2>
+        </div>
+        <p class="texto-suave reels-bajada">Ideas para armar tus looks. Tocá un video para verlo.</p>
+      </div>
+
+      <ul class="reels-lista">
+        {reels.map((r, i) => (
+          <li class="reel aparecer" style={`--retraso:${i * 70}ms`}>
+            <div class="reel-video" data-video={r.video} data-titulo={r.titulo}>
+              <button type="button" class="reel-play" aria-label={`Reproducir video: ${r.titulo}`}>
+                <!-- Portada vertical en alta (oar2). Si algún video no la tiene, usa la común. -->
+                <img
+                  src={`https://i.ytimg.com/vi/${r.video}/oar2.jpg`}
+                  alt=""
+                  width="1080"
+                  height="1920"
+                  loading="lazy"
+                  decoding="async"
+                  onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${r.video}/hqdefault.jpg'`}
+                  onload={`if(this.naturalWidth<200&&this.src.indexOf('oar2')>-1){this.src='https://i.ytimg.com/vi/${r.video}/hqdefault.jpg'}`}
+                />
+                <span class="reel-icono"><Icono nombre="play" tamano={28} /></span>
+                <span class="reel-titulo">{r.titulo}</span>
+              </button>
+            </div>
+            {r.producto && nombreDe(r.producto) && (
+              <a class="reel-producto" href={`/producto/${r.producto}`}>
+                Ver {nombreDe(r.producto)} <Icono nombre="flecha" tamano={16} />
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<script>
+  // Al tocar "play": se reemplaza la portada por el video. Si había otro sonando, se apaga.
+  const portadas = new Map<HTMLElement, string>();
+  document.querySelectorAll<HTMLElement>('.reel-video').forEach((caja) => {
+    portadas.set(caja, caja.innerHTML);
+    caja.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('.reel-play')) return;
+      portadas.forEach((html, otra) => {
+        if (otra !== caja && otra.querySelector('iframe')) otra.innerHTML = html;
+      });
+      const id = caja.dataset.video;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+      iframe.title = caja.dataset.titulo ?? 'Video';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.loading = 'lazy';
+      caja.innerHTML = '';
+      caja.appendChild(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  .reels { background: var(--superficie); }
+  .reels-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 2rem; margin-bottom: 2rem; }
+  .reels-bajada { max-width: 24rem; }
+
+  /* Celu: fila que se desliza con el dedo. Tablet/PC: 4 columnas. */
+  .reels-lista {
+    list-style: none; margin: 0 calc(var(--margen) * -1); padding: 0 var(--margen) 0.5rem;
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(62%, 15rem); gap: 1rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margen);
+    overscroll-behavior-x: contain; scrollbar-width: thin;
+  }
+  @media (min-width: 48rem) {
+    .reels-lista { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; overflow: visible; }
+  }
+  .reel { scroll-snap-align: start; display: grid; gap: 0.75rem; align-content: start; }
+
+  .reel-video {
+    position: relative; aspect-ratio: 9 / 16; overflow: hidden;
+    border-radius: 0.75rem; background: #000;
+  }
+  .reel-video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .reel-play { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: #fff; }
+  .reel-play img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reel-play::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent 45%); }
+  .reel-icono {
+    position: absolute; top: 50%; left: 50%; z-index: 1; transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%;
+    background: rgb(255 255 255 / 0.92); color: var(--texto);
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.25);
+    transition: transform 0.2s;
+  }
+  .reel-icono :global(svg) { margin-left: 0.2rem; }
+  .reel-titulo {
+    position: absolute; left: 1rem; right: 1rem; bottom: 1rem; z-index: 1;
+    font-size: var(--t-sm); font-weight: 800; line-height: 1.25; text-align: left; text-transform: uppercase;
+  }
+  @media (hover: hover) {
+    .reel-play:hover img { transform: scale(1.04); }
+    .reel-play:hover .reel-icono { transform: translate(-50%, -50%) scale(1.08); }
+  }
+  .reel-producto {
+    display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem;
+    font-size: var(--t-sm); font-weight: 700; text-decoration: none;
+  }
+  .reel-producto:hover { text-decoration: underline; }
+</style>

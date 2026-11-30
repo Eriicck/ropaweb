@@ -1,0 +1,153 @@
+---
+import Icono from './Icono.jsx';
+import Buscador from './islas/Buscador.jsx';
+import BotonCarrito from './islas/BotonCarrito.jsx';
+import { TIENDA, CATEGORIAS } from '../lib/tienda.js';
+import { obtenerProductos } from '../lib/productos.js';
+
+// Al buscador le pasamos solo lo necesario (no toda la ficha)
+const productos = (await obtenerProductos()).map((p) => ({
+  slug: p.slug,
+  nombre: p.nombre,
+  categoria: p.categoria,
+  descripcion: p.descripcion,
+  precio: p.precio,
+  foto: p.fotos[0]?.src,
+  alt: p.fotos[0]?.alt,
+}));
+const ruta = Astro.url.pathname;
+const activo = (href: string) => ruta.startsWith(href);
+---
+<header class="header">
+  <div class="contenedor header-fila">
+    <button class="boton-icono solo-movil" type="button" data-abrir-menu aria-label="Abrir menú" aria-controls="menu-movil">
+      <Icono nombre="menu" />
+    </button>
+
+    <a href="/" class="logo" aria-label={`${TIENDA.nombre}, ir al inicio`}>Street<span>Cult</span></a>
+
+    <nav class="nav-escritorio" aria-label="Categorías">
+      <a href="/tienda/todos" aria-current={ruta.startsWith('/tienda/todos') ? 'page' : undefined}>Todo</a>
+      {CATEGORIAS.map((c) => (
+        <a href={`/tienda/${c.slug}`} aria-current={activo(`/tienda/${c.slug}`) ? 'page' : undefined}>{c.nombre}</a>
+      ))}
+    </nav>
+
+    <div class="header-acciones">
+      <Buscador client:idle productos={productos} />
+      <a href="/favoritos" class="boton-icono boton-favoritos" aria-label="Mis favoritos" data-boton-favoritos>
+        <Icono nombre="corazon" />
+        <span class="contador" data-contador-favoritos hidden></span>
+      </a>
+      <BotonCarrito client:load />
+    </div>
+  </div>
+</header>
+
+<dialog id="menu-movil" class="menu-movil" aria-label="Menú">
+  <div class="menu-movil-cabeza">
+    <span class="logo">Street<span>Cult</span></span>
+    <button class="boton-icono" type="button" data-cerrar-menu aria-label="Cerrar menú"><Icono nombre="cerrar" /></button>
+  </div>
+  <nav aria-label="Categorías">
+    <ul>
+      <li><a href="/tienda/todos">Todo</a></li>
+      {CATEGORIAS.map((c) => <li><a href={`/tienda/${c.slug}`}>{c.nombre}</a></li>)}
+      <li><a href="/favoritos">Mis favoritos</a></li>
+      <li><a href="/carrito">Mi carrito</a></li>
+    </ul>
+  </nav>
+</dialog>
+
+<script>
+  const menu = document.getElementById('menu-movil') as HTMLDialogElement | null;
+  document.querySelector('[data-abrir-menu]')?.addEventListener('click', () => menu?.showModal());
+  document.querySelector('[data-cerrar-menu]')?.addEventListener('click', () => menu?.close());
+  menu?.addEventListener('click', (e) => { if (e.target === menu) menu.close(); });
+
+  // Contador de favoritos en el corazón del menú
+  import { leerFavoritos, CLAVE_FAVORITOS } from '../lib/favoritos.js';
+  const contador = document.querySelector<HTMLElement>('[data-contador-favoritos]');
+  const enlace = document.querySelector<HTMLElement>('[data-boton-favoritos]');
+  const actualizar = () => {
+    const n = leerFavoritos().length;
+    if (contador) { contador.textContent = String(n); contador.hidden = n === 0; }
+    enlace?.setAttribute('aria-label', n ? `Mis favoritos: ${n}` : 'Mis favoritos');
+  };
+  window.addEventListener('favoritos:cambio', actualizar);
+  window.addEventListener('storage', (e) => { if (e.key === CLAVE_FAVORITOS) actualizar(); });
+  actualizar();
+</script>
+
+<style>
+  .header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--linea);
+  }
+  .header-fila {
+    display: flex; align-items: center; gap: 0.5rem;
+    height: var(--alto-header);
+  }
+  .logo {
+    font-size: 1.1875rem;
+    font-weight: 900;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .logo span { background: var(--acento); padding: 0 0.15em; margin-left: 0.08em; border-radius: 0.125rem; }
+  .nav-escritorio { display: none; gap: 0.25rem; margin-inline: auto; }
+  .nav-escritorio a {
+    padding: 0.75rem 1rem;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--texto-suave);
+    border-radius: var(--radio);
+  }
+  .nav-escritorio a:hover, .nav-escritorio a[aria-current='page'] { color: var(--texto); }
+  .nav-escritorio a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--texto); border-radius: 0; }
+  .header-acciones { display: flex; align-items: center; gap: 0; margin-left: auto; }
+  .boton-favoritos { position: relative; }
+  .contador {
+    position: absolute; top: 0.25rem; right: 0.125rem;
+    min-width: 1.25rem; height: 1.25rem; padding: 0 0.25rem; border-radius: 999px;
+    background: var(--texto); color: var(--fondo);
+    font-size: 0.75rem; font-weight: 800; line-height: 1.25rem; text-align: center;
+  }
+
+  @media (min-width: 64rem) {
+    .solo-movil { display: none; }
+    .nav-escritorio { display: flex; }
+    .header-acciones { margin-left: 0; }
+  }
+
+  .menu-movil {
+    margin: 0; padding: 0;
+    width: min(22rem, 88vw); max-width: none;
+    height: 100vh; height: 100dvh; max-height: none;
+    border: 0; border-right: 1px solid var(--linea);
+    background: var(--fondo); color: var(--texto);
+  }
+  .menu-movil::backdrop { background: rgb(20 20 20 / 0.45); }
+  .menu-movil-cabeza {
+    display: flex; justify-content: space-between; align-items: center;
+    height: var(--alto-header); padding-inline: 1rem;
+    border-bottom: 1px solid var(--linea);
+  }
+  .menu-movil ul { list-style: none; margin: 0; padding: 1rem; }
+  .menu-movil li a {
+    display: flex; align-items: center;
+    min-height: 3.5rem; padding-inline: 0.5rem;
+    font-size: var(--t-xl); font-weight: 800; font-stretch: 104%;
+    text-transform: uppercase; text-decoration: none;
+    border-bottom: 1px solid var(--linea);
+  }
+</style>

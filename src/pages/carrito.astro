@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Checkout from '../components/islas/Checkout.jsx';
+import { obtenerProductos } from '../lib/productos.js';
+import { TIENDA } from '../lib/tienda.js';
+
+// Precio y stock al día de cada producto, para corregir el carrito si algo cambió
+const productosActuales = Object.fromEntries(
+  (await obtenerProductos()).map((p) => [p.id, { precio: p.precio, stock: p.stock }]),
+);
+const tienda = {
+  nombre: TIENDA.nombre,
+  whatsapp: TIENDA.whatsapp,
+  envioGratisDesde: TIENDA.envioGratisDesde,
+  retiro: TIENDA.retiro,
+};
+---
+<Base titulo="Tu carrito" descripcion="Revisá tu pedido y mandalo por WhatsApp." sinIndexar>
+  <section class="seccion carrito-pagina">
+    <div class="contenedor">
+      <h1 class="titulo carrito-titulo">Tu carrito</h1>
+      <Checkout client:load tienda={tienda} productosActuales={productosActuales} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carrito-pagina { padding-top: 2.5rem; }
+  .carrito-titulo { margin-bottom: 2rem; }
+</style>

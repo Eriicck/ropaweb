@@ -1,0 +1,229 @@
+[
+  {
+    "id": 101,
+    "slug": "oversized-heavy-hoodie",
+    "nombre": "Oversized Heavy Hoodie",
+    "categoria": "Hombres",
+    "tipo": "superior",
+    "precio": 85000,
+    "precioAnterior": null,
+    "talles": ["S", "M", "L", "XL"],
+    "colores": [
+      { "nombre": "Negro", "hex": "#111111" },
+      { "nombre": "Gris", "hex": "#8a8a8a" }
+    ],
+    "stock": { "S": 4, "M": 8, "L": 6, "XL": 2 },
+    "fotos": [
+      { "src": "/img/productos/oversized-heavy-hoodie.jpg", "alt": "Buzo gris doblado junto a un jean y un gorro de lana" }
+    ],
+    "descripcion": "Hoodie pesado de 400 gsm. Corte boxy fit industrial."
+  },
+  {
+    "id": 102,
+    "slug": "cargo-tech-pant",
+    "nombre": "Cargo Tech Pant",
+    "categoria": "Hombres",
+    "tipo": "inferior",
+    "precio": 72000,
+    "precioAnterior": 89000,
+    "talles": ["38", "40", "42", "44"],
+    "colores": [
+      { "nombre": "Verde oliva", "hex": "#5b5e3a" },
+      { "nombre": "Negro", "hex": "#111111" }
+    ],
+    "stock": { "38": 3, "40": 5, "42": 0, "44": 2 },
+    "fotos": [
+      { "src": "/img/productos/cargo-tech-pant.jpg", "alt": "Pantalón oscuro extendido sobre fondo blanco" }
+    ],
+    "descripcion": "Pantalón táctico ripstop con múltiples bolsillos."
+  },
+  {
+    "id": 103,
+    "slug": "graphic-tee-chaos",
+    "nombre": "Graphic Tee 'Chaos'",
+    "categoria": "Hombres",
+    "tipo": "superior",
+    "precio": 35000,
+    "precioAnterior": null,
+    "talles": ["S", "M", "L", "XL"],
+    "colores": [
+      { "nombre": "Blanco", "hex": "#f4f4f4" },
+      { "nombre": "Negro", "hex": "#111111" }
+    ],
+    "stock": { "S": 10, "M": 12, "L": 8, "XL": 5 },
+    "fotos": [
+      { "src": "/img/productos/graphic-tee-chaos.jpg", "alt": "Remera negra con texto estampado colgada de una percha" }
+    ],
+    "descripcion": "Algodón peinado con estampa puff de alta densidad."
+  },
+  {
+    "id": 104,
+    "slug": "cyber-puffer-jacket",
+    "nombre": "Cyber Puffer Jacket",
+    "categoria": "Hombres",
+    "tipo": "superior",
+    "precio": 150000,
+    "precioAnterior": null,
+    "talles": ["M", "L", "XL"],
+    "colores": [
+      { "nombre": "Plateado", "hex": "#c0c0c0" },
+      { "nombre": "Negro", "hex": "#111111" }
+    ],
+    "stock": { "M": 2, "L": 3, "XL": 1 },
+    "fotos": [
+      { "src": "/img/productos/cyber-puffer-jacket.jpg", "alt": "Hombre con campera puffer negra y cadena plateada" }
+    ],
+    "descripcion": "Campera térmica impermeable con acabado metálico."
+  },
+  {
+    "id": 201,
+    "slug": "crop-top-technical",
+    "nombre": "Crop Top Technical",
+    "categoria": "Mujer",
+    "tipo": "superior",
+    "precio": 32000,
+    "precioAnterior": 40000,
+    "talles": ["XS", "S", "M", "L"],
+    "colores": [
+      { "nombre": "Negro", "hex": "#111111" },
+      { "nombre": "Amarillo", "hex": "#f5c518" }
+    ],
+    "stock": { "XS": 3, "S": 6, "M": 6, "L": 0 },
+    "fotos": [
+      { "src": "/img/productos/crop-top-technical.jpg", "alt": "Modelo con buzo corto y jogger amarillos en una cancha de básquet" }
+    ],
+    "descripcion": "Top deportivo de alta sujeción con cortes asimétricos."
+  },
+  {
+    "id": 202,
+    "slug": "wide-leg-denim-90s",
+    "nombre": "Wide Leg Denim 90s",
+    "categoria": "Mujer",
+    "tipo": "inferior",
+    "precio": 78000,
+    "precioAnterior": null,
+    "talles": ["34", "36", "38", "40"],
+    "colores": [
+      { "nombre": "Azul", "hex": "#3d5a80" },
+      { "nombre": "Negro", "hex": "#111111" }
+    ],
+    "stock": { "34": 2, "36": 5, "38": 4, "40": 3 },
+    "fotos": [
+      { "src": "/img/productos/wide-leg-denim-90s.jpg", "alt": "Jean tiro alto con parches y rotura en la rodilla" }
+    ],
+    "descripcion": "Jean tiro alto corte wide leg. Denim rígido de 14 oz."
+  },
+  {
+    "id": 203,
+    "slug": "oversized-blazer",
+    "nombre": "Oversized Blazer",
+    "categoria": "Mujer",
+    "tipo": "superior",
+    "precio": 95000,
+    "precioAnterior": null,
+    "talles": ["S", "M", "L"],
+    "colores": [
+      { "nombre": "Gris topo", "hex": "#4a4a4a" },
+      { "nombre": "Negro", "hex": "#111111" }
+    ],
+    "stock": { "S": 2, "M": 4, "L": 2 },
+    "fotos": [
+      { "src": "/img/productos/oversized-blazer.jpg", "alt": "Campera color ladrillo colgada de una percha" }
+    ],
+    "descripcion": "Sastrería urbana desestructurada. Hombreras marcadas."
+  },
+  {
+    "id": 204,
+    "slug": "biker-shorts-core",
+    "nombre": "Biker Shorts Core",
+    "categoria": "Mujer",
+    "tipo": "inferior",
+    "precio": 28000,
+    "precioAnterior": null,
+    "talles": ["S", "M", "L"],
+    "colores": [
+      { "nombre": "Negro", "hex": "#111111" }
+    ],
+    "stock": { "S": 6, "M": 8, "L": 4 },
+    "fotos": [
+      { "src": "/img/productos/biker-shorts-core.jpg", "alt": "Short corto con cintura elástica, vista de cerca" }
+    ],
+    "descripcion": "Calza corta ciclista. Lycra opaca de alta duración."
+  },
+  {
+    "id": 301,
+    "slug": "mini-hoodie-essentials",
+    "nombre": "Mini Hoodie Essentials",
+    "categoria": "Niños",
+    "tipo": "superior",
+    "precio": 45000,
+    "precioAnterior": null,
+    "talles": ["4", "6", "8", "10", "12"],
+    "colores": [
+      { "nombre": "Gris", "hex": "#8a8a8a" },
+      { "nombre": "Amarillo", "hex": "#f5c518" }
+    ],
+    "stock": { "4": 3, "6": 4, "8": 4, "10": 2, "12": 0 },
+    "fotos": [
+      { "src": "/img/productos/mini-hoodie-essentials.jpg", "alt": "Dos chicos sonriendo al aire libre" }
+    ],
+    "descripcion": "Buzo con capucha para los más chicos. Algodón hipoalergénico."
+  },
+  {
+    "id": 302,
+    "slug": "kids-jogger-fleece",
+    "nombre": "Kids Jogger Fleece",
+    "categoria": "Niños",
+    "tipo": "inferior",
+    "precio": 38000,
+    "precioAnterior": 45000,
+    "talles": ["4", "6", "8", "10"],
+    "colores": [
+      { "nombre": "Negro", "hex": "#111111" },
+      { "nombre": "Azul marino", "hex": "#1f2a44" }
+    ],
+    "stock": { "4": 5, "6": 5, "8": 3, "10": 2 },
+    "fotos": [
+      { "src": "/img/productos/kids-jogger-fleece.jpg", "alt": "Nena con pantalón negro y camisa de jean posando contra una pared azul" }
+    ],
+    "descripcion": "Pantalón de jogging resistente para jugar."
+  },
+  {
+    "id": 401,
+    "slug": "tactical-sneakers",
+    "nombre": "Tactical Sneakers",
+    "categoria": "Hombres",
+    "tipo": "calzado",
+    "precio": 120000,
+    "precioAnterior": null,
+    "talles": ["39", "40", "41", "42", "43", "44"],
+    "colores": [
+      { "nombre": "Negro", "hex": "#111111" },
+      { "nombre": "Blanco", "hex": "#f4f4f4" }
+    ],
+    "stock": { "39": 1, "40": 3, "41": 4, "42": 4, "43": 2, "44": 0 },
+    "fotos": [
+      { "src": "/img/productos/tactical-sneakers.jpg", "alt": "Zapatillas de caña alta rojas, negras y blancas" }
+    ],
+    "descripcion": "Zapatillas urbanas con suela de alto impacto."
+  },
+  {
+    "id": 402,
+    "slug": "bucket-hat-nylon",
+    "nombre": "Bucket Hat Nylon",
+    "categoria": "Accesorios",
+    "tipo": "accesorios",
+    "precio": 22000,
+    "precioAnterior": null,
+    "talles": ["S/M", "L/XL"],
+    "colores": [
+      { "nombre": "Negro", "hex": "#111111" },
+      { "nombre": "Amarillo", "hex": "#f5c518" }
+    ],
+    "stock": { "S/M": 7, "L/XL": 5 },
+    "fotos": [
+      { "src": "/img/productos/bucket-hat-nylon.jpg", "alt": "Hombre con remera blanca y gorra blanca" }
+    ],
+    "descripcion": "Sombrero piluso impermeable."
+  }
+]

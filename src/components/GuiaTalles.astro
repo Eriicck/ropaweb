@@ -1,0 +1,121 @@
+---
+// Ventana con la guía de talles. Se abre con cualquier botón que tenga
+// data-abrir-guia="superior" | "inferior" | "calzado".
+import Icono from './Icono.jsx';
+import guia from '../data/guia-talles.json';
+const { inicial = 'superior' } = Astro.props;
+const pestañas = Object.entries(guia);
+const primera = guia[inicial] ? inicial : 'superior';
+---
+<dialog id="guia-talles" class="guia" aria-labelledby="guia-titulo">
+  <div class="guia-cabeza">
+    <h2 id="guia-titulo"><Icono nombre="regla" /> Guía de talles</h2>
+    <button class="boton-icono" type="button" data-cerrar-guia aria-label="Cerrar guía de talles"><Icono nombre="cerrar" /></button>
+  </div>
+
+  <div class="guia-pestanas" role="tablist" aria-label="Tipo de prenda">
+    {pestañas.map(([id, t]) => (
+      <button type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={id === primera ? 'true' : 'false'} tabindex={id === primera ? 0 : -1} data-tab={id}>
+        {t.nombre}
+      </button>
+    ))}
+  </div>
+
+  <div class="guia-cuerpo">
+    {pestañas.map(([id, t]) => (
+      <section role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={id !== primera} class="guia-panel">
+        <img src={t.foto.src} alt={t.foto.alt} width="800" height="1000" loading="lazy" />
+        <div>
+          <h3>{t.titulo}</h3>
+          <div class="tabla-scroll">
+            <table>
+              <thead><tr>{t.columnas.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+              <tbody>
+                {t.filas.map((f) => (
+                  <tr>{f.map((celda, i) => (i === 0 ? <th scope="row">{celda}</th> : <td>{celda}</td>))}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="guia-como"><strong>Cómo medir:</strong> {t.como}</p>
+          <p class="texto-suave guia-nota">Las medidas son aproximadas y pueden variar según el calce.</p>
+        </div>
+      </section>
+    ))}
+  </div>
+</dialog>
+
+<script>
+  const guia = document.getElementById('guia-talles') as HTMLDialogElement | null;
+  if (guia) {
+    const tabs = [...guia.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const elegir = (id: string) => {
+      tabs.forEach((t) => {
+        const activa = t.dataset.tab === id;
+        t.setAttribute('aria-selected', String(activa));
+        t.tabIndex = activa ? 0 : -1;
+        const panel = document.getElementById(`panel-${t.dataset.tab}`);
+        if (panel) panel.hidden = !activa;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => elegir(t.dataset.tab!));
+      t.addEventListener('keydown', (e) => {
+        const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!paso) return;
+        const sig = tabs[(i + paso + tabs.length) % tabs.length];
+        sig.focus();
+        elegir(sig.dataset.tab!);
+      });
+    });
+    document.addEventListener('click', (e) => {
+      const boton = (e.target as HTMLElement).closest<HTMLElement>('[data-abrir-guia]');
+      if (!boton) return;
+      const tipo = boton.dataset.abrirGuia;
+      if (tipo && document.getElementById(`panel-${tipo}`)) elegir(tipo);
+      guia.showModal();
+    });
+    guia.querySelector('[data-cerrar-guia]')?.addEventListener('click', () => guia.close());
+    guia.addEventListener('click', (e) => { if (e.target === guia) guia.close(); });
+  }
+</script>
+
+<style>
+  .guia {
+    width: min(56rem, calc(100% - 2rem));
+    max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: 0.75rem;
+    background: var(--fondo);
+    color: var(--texto);
+    overflow: hidden;
+  }
+  .guia[open] { display: flex; flex-direction: column; }
+  .guia::backdrop { background: rgb(20 20 20 / 0.45); }
+  .guia-cabeza { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.5rem 0.5rem 1.25rem; border-bottom: 1px solid var(--linea); }
+  .guia-cabeza h2 { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-xl); font-stretch: 104%; text-transform: uppercase; }
+  .guia-cabeza h2 :global(svg) { color: var(--destacado); }
+  .guia-pestanas { display: flex; border-bottom: 1px solid var(--linea); }
+  .guia-pestanas button {
+    flex: 1; min-height: var(--toque);
+    background: none; border: 0; cursor: pointer;
+    font-size: var(--t-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+  .guia-pestanas button[aria-selected='true'] { color: var(--texto); box-shadow: inset 0 -2px 0 var(--texto); }
+  .guia-cuerpo { overflow-y: auto; padding: 1.25rem; }
+  .guia-panel { display: grid; gap: 1.5rem; }
+  .guia-panel img { display: none; width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--radio); }
+  @media (min-width: 48rem) {
+    .guia-panel { grid-template-columns: 2fr 3fr; }
+    .guia-panel img { display: block; }
+  }
+  .guia-panel h3 { font-size: var(--t-lg); text-transform: uppercase; margin-bottom: 1rem; }
+  .tabla-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--linea); }
+  thead th { color: var(--texto-suave); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.08em; }
+  .guia-como { margin-top: 1.25rem; font-size: var(--t-sm); }
+  .guia-nota { margin-top: 0.5rem; font-size: var(--t-xs); }
+</style>

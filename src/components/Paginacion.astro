@@ -1,0 +1,34 @@
+---
+import Icono from './Icono.jsx';
+// Recibe el objeto "page" que arma Astro y la ruta base (ej: /tienda/mujer)
+const { page, base } = Astro.props;
+const total = page.lastPage;
+const url = (n: number) => (n === 1 ? base : `${base}/${n}`);
+---
+{total > 1 && (
+  <nav class="paginacion" aria-label="Páginas">
+    {page.url.prev ? (
+      <a class="boton boton-secundario" href={page.url.prev} rel="prev"><Icono nombre="izquierda" /> <span>Anterior</span></a>
+    ) : <span />}
+    <ol>
+      {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+        <li>
+          <a class="chip" href={url(n)} aria-current={n === page.currentPage ? 'page' : undefined} aria-label={`Página ${n}`}>{n}</a>
+        </li>
+      ))}
+    </ol>
+    {page.url.next ? (
+      <a class="boton boton-secundario" href={page.url.next} rel="next"><span>Siguiente</span> <Icono nombre="derecha" /></a>
+    ) : <span />}
+  </nav>
+)}
+
+<style>
+  .paginacion {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--linea);
+  }
+  ol { display: flex; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+  .boton { padding-inline: 1rem; }
+  @media (max-width: 30rem) { .boton span { display: none; } }
+</style>

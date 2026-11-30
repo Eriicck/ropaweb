@@ -1,0 +1,45 @@
+{
+  "superior": {
+    "nombre": "Superior",
+    "titulo": "Remeras, buzos y camperas",
+    "foto": { "src": "/img/guia/superior.jpg", "alt": "Remera negra colgada de una percha, como referencia para medir" },
+    "columnas": ["Talle", "Pecho (cm)", "Largo (cm)", "Manga (cm)"],
+    "filas": [
+      ["S", "52", "70", "62"],
+      ["M", "54", "72", "63"],
+      ["L", "56", "74", "64"],
+      ["XL", "58", "76", "65"],
+      ["XXL", "60", "78", "66"]
+    ],
+    "como": "Medí el pecho de axila a axila con la prenda apoyada plana, y el largo desde el hombro hasta el borde de abajo."
+  },
+  "inferior": {
+    "nombre": "Inferior",
+    "titulo": "Pantalones, jeans y shorts",
+    "foto": { "src": "/img/productos/cargo-tech-pant.jpg", "alt": "Pantalón extendido sobre fondo blanco, como referencia para medir" },
+    "columnas": ["Talle", "Cintura (cm)", "Largo (cm)"],
+    "filas": [
+      ["38 (S)", "38–40", "100"],
+      ["40 (M)", "40–42", "102"],
+      ["42 (L)", "42–44", "104"],
+      ["44 (XL)", "44–46", "106"]
+    ],
+    "como": "Medí la cintura de lado a lado con el pantalón cerrado y apoyado plano, y el largo desde la cintura hasta el ruedo."
+  },
+  "calzado": {
+    "nombre": "Calzado",
+    "titulo": "Zapatillas y borcegos",
+    "foto": { "src": "/img/guia/calzado.jpg", "alt": "Zapatillas de colores apoyadas sobre un escalón blanco" },
+    "columnas": ["ARG", "US hombre", "US mujer", "Plantilla (cm)"],
+    "filas": [
+      ["38", "6.5", "8", "24.5"],
+      ["39", "7", "8.5", "25"],
+      ["40", "7.5", "9", "25.5"],
+      ["41", "8.5", "10", "26.5"],
+      ["42", "9", "10.5", "27"],
+      ["43", "10", "11.5", "28"],
+      ["44", "11", "12.5", "29"]
+    ],
+    "como": "Apoyá el pie sobre una hoja, marcá el talón y la punta del dedo más largo, y medí la distancia en centímetros."
+  }
+}

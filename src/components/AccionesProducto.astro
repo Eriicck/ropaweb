@@ -1,0 +1,75 @@
+---
+// Botones de favorito (corazón) y compartir, solo íconos.
+// "tarjeta": flotando sobre la foto. "ficha": al lado del nombre en la página del producto.
+import Icono from './Icono.jsx';
+const { producto, variante = 'tarjeta' } = Astro.props;
+---
+<div class={`acciones acciones-${variante}`}>
+  <button
+    type="button"
+    class="accion accion-favorito"
+    data-favorito={producto.slug}
+    data-nombre={producto.nombre}
+    aria-pressed="false"
+    aria-label={`Guardar en favoritos: ${producto.nombre}`}
+    title="Favorito"
+  >
+    <Icono nombre="corazon" tamano={20} />
+  </button>
+  <button
+    type="button"
+    class="accion"
+    data-compartir={`/producto/${producto.slug}`}
+    data-titulo={producto.nombre}
+    aria-label={`Compartir ${producto.nombre}`}
+    title="Compartir"
+  >
+    <Icono nombre="compartir" tamano={20} />
+  </button>
+</div>
+
+<script>
+  import { esFavorito, alternarFavorito, avisar, CLAVE_FAVORITOS } from '../lib/favoritos.js';
+
+  function pintar() {
+    document.querySelectorAll<HTMLElement>('[data-favorito]').forEach((b) => {
+      const guardado = esFavorito(b.dataset.favorito);
+      b.setAttribute('aria-pressed', String(guardado));
+      b.setAttribute('aria-label', `${guardado ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${b.dataset.nombre}`);
+    });
+  }
+
+  document.addEventListener('click', async (e) => {
+    const objetivo = e.target as HTMLElement;
+
+    const fav = objetivo.closest<HTMLElement>('[data-favorito]');
+    if (fav) {
+      e.preventDefault();
+      const guardado = alternarFavorito(fav.dataset.favorito!);
+      avisar(guardado ? 'Guardado en favoritos' : 'Quitado de favoritos');
+      return;
+    }
+
+    const compartir = objetivo.closest<HTMLElement>('[data-compartir]');
+    if (compartir) {
+      e.preventDefault();
+      const url = new URL(compartir.dataset.compartir!, location.origin).href;
+      const titulo = compartir.dataset.titulo ?? 'Street Cult';
+      // En el celu abre el menú de compartir del teléfono (WhatsApp, Instagram…). En la PC copia el link.
+      if (navigator.share) {
+        try { await navigator.share({ title: titulo, text: `Mirá ${titulo} en Street Cult`, url }); } catch { /* la persona canceló */ }
+      } else {
+        try {
+          await navigator.clipboard.writeText(url);
+          avisar('Link copiado. Ya lo podés pegar donde quieras');
+        } catch {
+          avisar('No se pudo copiar el link');
+        }
+      }
+    }
+  });
+
+  window.addEventListener('favoritos:cambio', pintar);
+  window.addEventListener('storage', (e) => { if (e.key === CLAVE_FAVORITOS) pintar(); });
+  pintar();
+</script>

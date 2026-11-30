@@ -1,0 +1,94 @@
+---
+// Molde común de todas las páginas: <head> con datos para Google y para
+// compartir por WhatsApp/Instagram, encabezado, pie y animaciones.
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import '../styles/islas.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { TIENDA, PROMO } from '../lib/tienda.js';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+  tipo?: 'website' | 'product';
+  sinIndexar?: boolean;
+}
+
+const {
+  titulo,
+  descripcion = TIENDA.descripcion,
+  imagen = '/img/portada.jpg',
+  tipo = 'website',
+  sinIndexar = false,
+} = Astro.props;
+
+const tituloCompleto = titulo ? `${titulo} | ${TIENDA.nombre}` : `${TIENDA.nombre} · Ropa urbana`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const imagenAbsoluta = new URL(imagen, Astro.site);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    {sinIndexar && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Vista previa al compartir (WhatsApp, Instagram, Facebook, X) -->
+    <meta property="og:type" content={tipo} />
+    <meta property="og:site_name" content={TIENDA.nombre} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenAbsoluta} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+
+    <!-- Animaciones de entrada: si algo falla, a los 2,5 s se muestra todo igual -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          d.classList.add('animar');
+          window.__animarTimeout = setTimeout(function () { d.classList.remove('animar'); }, 2500);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    {PROMO.length > 0 && <p class="promo">{PROMO.map((t) => <span>{t}</span>)}</p>}
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+    <div id="aviso-global" class="aviso-global" role="status" aria-live="polite"></div>
+
+    <script>
+      const d = document.documentElement;
+      if (d.classList.contains('animar')) {
+        clearTimeout((window as any).__animarTimeout);
+        const obs = new IntersectionObserver(
+          (entradas) => {
+            for (const e of entradas) {
+              if (e.isIntersecting) {
+                e.target.classList.add('visto');
+                obs.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        document.querySelectorAll('.aparecer').forEach((el) => obs.observe(el));
+      }
+    </script>
+  </body>
+</html>

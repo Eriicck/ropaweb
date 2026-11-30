@@ -1,0 +1,97 @@
+---
+import Icono from './Icono.jsx';
+import { TIENDA, CATEGORIAS } from '../lib/tienda.js';
+const anio = new Date().getFullYear();
+---
+<footer class="pie">
+  <!-- Marca de agua: el nombre gigante en contorno, solo decorativo -->
+  <div class="pie-marca" aria-hidden="true">
+    <span>Street</span>
+    <span>Cult</span>
+  </div>
+
+  <div class="contenedor pie-grilla">
+    <div class="pie-marca-chica">
+      <p class="pie-logo">Street<span>Cult</span></p>
+      <p class="pie-texto">Estética industrial y calidad premium. Diseñado para durar.</p>
+      <a class="pie-red" href={TIENDA.instagram} target="_blank" rel="noopener" aria-label="Instagram de Street Cult">
+        <Icono nombre="instagram" />
+      </a>
+    </div>
+    <nav aria-label="Categorías">
+      <h2 class="pie-titulo">Tienda</h2>
+      <ul>
+        <li><a href="/tienda/todos">Todo</a></li>
+        {CATEGORIAS.map((c) => <li><a href={`/tienda/${c.slug}`}>{c.nombre}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <h2 class="pie-titulo">Ayuda</h2>
+      <ul>
+        <li><a href={`https://wa.me/${TIENDA.whatsapp}`} target="_blank" rel="noopener">Escribinos por WhatsApp</a></li>
+        <li><a href="/carrito">Mi carrito</a></li>
+        <li><span>Retiro: {TIENDA.retiro}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie-legal">
+    <p>© {anio} {TIENDA.nombre}. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    --pie-texto: #f3f3f1;
+    --pie-suave: #a3a3a8;   /* contraste 7:1 sobre el fondo */
+    --pie-linea: #2a2a2d;
+    position: relative;
+    overflow: hidden;
+    margin-top: 2rem;
+    padding-top: 3.5rem;
+    background: #111112;
+    color: var(--pie-texto);
+  }
+
+  /* Marca de agua */
+  .pie-marca {
+    position: absolute;
+    right: -0.04em;
+    bottom: -0.18em;
+    display: grid;
+    justify-items: end;
+    font-size: clamp(6rem, 3rem + 14vw, 17rem);
+    font-weight: 900;
+    font-stretch: 112%;
+    line-height: 0.82;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: transparent;
+    -webkit-text-stroke: 0.09rem rgb(255 255 255 / 0.09);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .pie-marca span:last-child { -webkit-text-stroke-color: rgb(245 209 15 / 0.22); }
+
+  .pie-grilla { position: relative; display: grid; gap: 2.5rem; grid-template-columns: 1fr; padding-bottom: 3rem; }
+  @media (min-width: 48rem) { .pie-grilla { grid-template-columns: 2fr 1fr 1fr; } }
+  .pie-logo { font-size: 1.25rem; font-weight: 900; font-stretch: 108%; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .pie-logo span { background: var(--acento); color: var(--acento-texto); padding: 0 0.15em; margin-left: 0.08em; border-radius: 0.125rem; }
+  .pie-texto { color: var(--pie-suave); max-width: 22rem; }
+  .pie-red {
+    display: inline-grid; place-items: center;
+    width: var(--toque); height: var(--toque); margin-top: 1rem;
+    border: 1px solid var(--pie-linea); border-radius: 50%;
+    color: var(--pie-texto);
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .pie-red:hover { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+  .pie-red :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .pie-titulo { font-size: var(--t-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--pie-suave); margin-bottom: 0.75rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li a, li span { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  li span { color: var(--pie-suave); }
+  li a:hover { color: var(--acento); }
+  .pie :focus-visible { outline-color: var(--acento); }
+  .pie-legal { position: relative; border-top: 1px solid var(--pie-linea); padding-block: 1.5rem; font-size: var(--t-xs); color: var(--pie-suave); }
+</style>

@@ -1,0 +1,60 @@
+---
+// Catálogo por categoría con páginas: /tienda/todos, /tienda/mujer, /tienda/todos/2 …
+import Base from '../../../layouts/Base.astro';
+import GrillaProductos from '../../../components/GrillaProductos.astro';
+import Paginacion from '../../../components/Paginacion.astro';
+import { obtenerPorCategoria } from '../../../lib/productos.js';
+import { CATEGORIAS, PRODUCTOS_POR_PAGINA } from '../../../lib/tienda.js';
+
+export async function getStaticPaths({ paginate }) {
+  const todas = [{ nombre: 'Todo', slug: 'todos' }, ...CATEGORIAS];
+  const rutas = [];
+  for (const cat of todas) {
+    const productos = await obtenerPorCategoria(cat.slug);
+    rutas.push(...paginate(productos, {
+      params: { categoria: cat.slug },
+      props: { cat },
+      pageSize: PRODUCTOS_POR_PAGINA,
+    }));
+  }
+  return rutas;
+}
+
+const { page, cat } = Astro.props;
+const base = `/tienda/${cat.slug}`;
+const titulo = cat.slug === 'todos' ? 'Toda la tienda' : cat.nombre;
+const sufijo = page.currentPage > 1 ? ` · Página ${page.currentPage}` : '';
+---
+<Base
+  titulo={`${titulo}${sufijo}`}
+  descripcion={`${titulo} en Street Cult: ropa urbana con envío a todo el país y retiro en Palermo. Pedí por WhatsApp.`}
+>
+  <section class="seccion catalogo">
+    <div class="contenedor">
+      <div class="catalogo-cabeza">
+        <h1 class="titulo">{titulo}</h1>
+        <p class="texto-suave">
+          {page.total === 0
+            ? 'Todavía no hay productos en esta categoría.'
+            : `Mostrando ${page.start + 1}–${page.end + 1} de ${page.total} ${page.total === 1 ? 'producto' : 'productos'}`}
+        </p>
+      </div>
+
+      <nav class="chips filtros" aria-label="Filtrar por categoría">
+        <a class="chip" href="/tienda/todos" aria-current={cat.slug === 'todos' ? 'page' : undefined}>Todo</a>
+        {CATEGORIAS.map((c) => (
+          <a class="chip" href={`/tienda/${c.slug}`} aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.nombre}</a>
+        ))}
+      </nav>
+
+      <GrillaProductos productos={page.data} prioridad={2} />
+      <Paginacion page={page} base={base} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .catalogo { padding-top: 2.5rem; }
+  .catalogo-cabeza { display: grid; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .filtros { margin-bottom: 2.5rem; }
+</style>

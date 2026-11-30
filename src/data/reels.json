@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "url": "https://www.youtube.com/shorts/zS0qn0_WjY8",
+    "titulo": "Sets urbanos para él",
+    "producto": "oversized-heavy-hoodie",
+    "activo": true
+  },
+  {
+    "id": 2,
+    "url": "https://www.youtube.com/shorts/M0qX-xA9Hn4",
+    "titulo": "Sporty glam: sastrería + deportivo",
+    "producto": "oversized-blazer",
+    "activo": true
+  },
+  {
+    "id": 3,
+    "url": "https://www.youtube.com/shorts/zMStQK1AXPo",
+    "titulo": "La vuelta del jean ajustado",
+    "producto": "wide-leg-denim-90s",
+    "activo": true
+  },
+  {
+    "id": 4,
+    "url": "https://www.youtube.com/shorts/t-YDqP9LY54",
+    "titulo": "Outfit casual juvenil",
+    "producto": "graphic-tee-chaos",
+    "activo": true
+  }
+]

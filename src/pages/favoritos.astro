@@ -1,0 +1,66 @@
+---
+// Los favoritos se guardan en el navegador de cada persona, así que la página
+// trae todas las tarjetas ocultas y muestra solo las guardadas.
+import Base from '../layouts/Base.astro';
+import GrillaProductos from '../components/GrillaProductos.astro';
+import Icono from '../components/Icono.jsx';
+import { obtenerProductos } from '../lib/productos.js';
+
+const productos = await obtenerProductos();
+---
+<Base titulo="Mis favoritos" descripcion="Las prendas que guardaste en Street Cult." sinIndexar>
+  <section class="seccion favoritos">
+    <div class="contenedor">
+      <div class="favoritos-cabeza">
+        <h1 class="titulo">Mis favoritos</h1>
+        <p class="texto-suave" data-favoritos-cuenta></p>
+      </div>
+
+      <div class="favoritos-vacio" data-favoritos-vacio hidden>
+        <Icono nombre="corazon" tamano={48} />
+        <h2>Todavía no guardaste nada</h2>
+        <p class="texto-suave">Entrá a cualquier prenda y tocá el corazón al lado del nombre para guardarla acá.</p>
+        <a href="/tienda/todos" class="boton boton-primario boton-grande">Ver la tienda <Icono nombre="flecha" /></a>
+      </div>
+
+      <div class="favoritos-grilla" data-favoritos-grilla>
+        <GrillaProductos productos={productos} conAcciones />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { leerFavoritos, CLAVE_FAVORITOS } from '../lib/favoritos.js';
+
+  const grilla = document.querySelector<HTMLElement>('[data-favoritos-grilla]')!;
+  const vacio = document.querySelector<HTMLElement>('[data-favoritos-vacio]')!;
+  const cuenta = document.querySelector<HTMLElement>('[data-favoritos-cuenta]')!;
+
+  function mostrar() {
+    const guardados = leerFavoritos();
+    let visibles = 0;
+    grilla.querySelectorAll<HTMLElement>('[data-slug]').forEach((tarjeta) => {
+      const si = guardados.includes(tarjeta.dataset.slug!);
+      tarjeta.hidden = !si;
+      if (si) { visibles++; tarjeta.classList.add('visto'); }
+    });
+    vacio.hidden = visibles > 0;
+    grilla.hidden = visibles === 0;
+    cuenta.textContent = visibles ? `${visibles} ${visibles === 1 ? 'prenda guardada' : 'prendas guardadas'}` : '';
+  }
+
+  window.addEventListener('favoritos:cambio', mostrar);
+  window.addEventListener('storage', (e) => { if (e.key === CLAVE_FAVORITOS) mostrar(); });
+  mostrar();
+</script>
+
+<style>
+  .favoritos { padding-top: 2.5rem; min-height: 60vh; min-height: 60svh; }
+  .favoritos-cabeza { display: grid; gap: 0.5rem; margin-bottom: 2rem; }
+  /* Antes de que cargue el script no se muestra ninguna tarjeta */
+  .favoritos-grilla :global([data-slug]:not(.visto)) { display: none; }
+  .favoritos-vacio { display: grid; justify-items: center; gap: 1rem; max-width: 28rem; margin: 2rem auto; text-align: center; }
+  .favoritos-vacio > :global(svg) { color: var(--texto-suave); }
+  .favoritos-vacio h2 { font-size: var(--t-xl); text-transform: uppercase; }
+</style>

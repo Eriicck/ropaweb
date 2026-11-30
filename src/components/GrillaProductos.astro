@@ -1,0 +1,17 @@
+---
+import TarjetaProducto from './TarjetaProducto.astro';
+const { productos, prioridad = 0, conAcciones = false } = Astro.props;
+---
+<div class="grilla">
+  {productos.map((p, i) => <TarjetaProducto producto={p} indice={i} prioridad={i < prioridad} conAcciones={conAcciones} />)}
+</div>
+
+<style>
+  .grilla {
+    display: grid;
+    gap: 2.5rem 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 48rem) { .grilla { gap: 3rem 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
