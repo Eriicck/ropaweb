@@ -11,14 +11,17 @@ const palabras = portada.titulo.trim().split(/\s+/);
 const resaltada = palabras.length > 1 ? palabras.pop() : null;
 ---
 <section class="campana" aria-labelledby="t-portada">
-  <a href={c.link} class="campana-foto" aria-label={`${c.etiqueta}: ${c.alt}`}>
+  <!-- La foto NO es un link (solo tiene el efecto al pasar el mouse); el botón "Ver el look" sí -->
+  <div class="campana-foto" style={`--foto-fondo:url('${c.celuChica}')`}>
     <picture>
       <source media="(min-width: 48rem)" srcset={`${c.pcChica} 1280w, ${c.pc} 1672w`} sizes="100vw" width="1672" height="941" />
       <source srcset={`${c.celuChica} 750w, ${c.celu} 1122w`} sizes="100vw" width="1122" height="1402" />
       <img src={c.respaldo} alt={c.alt} width="750" height="937" fetchpriority="high" decoding="async" />
     </picture>
-    <span class="campana-etiqueta">{c.etiqueta} <Icono nombre="flecha" tamano={16} /></span>
-  </a>
+    {c.link && c.etiqueta && (
+      <a href={c.link} class="campana-etiqueta">{c.etiqueta} <Icono nombre="flecha" tamano={16} /></a>
+    )}
+  </div>
 
   <div class="campana-contenido">
     <div class="campana-texto">
@@ -55,8 +58,15 @@ const resaltada = palabras.length > 1 ? palabras.pop() : null;
     height: calc(100svh - var(--alto-header) - 2.375rem - 19.25rem);
     min-height: 12rem; max-height: 44rem;
   }
-  .campana-foto picture, .campana-foto img { display: block; width: 100%; height: 100%; }
-  .campana-foto img { object-fit: cover; object-position: 50% 62%; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .campana-foto picture, .campana-foto img { position: relative; display: block; width: 100%; height: 100%; }
+  /* Celu: la foto se ve ENTERA (contain). Si sobra lugar a los costados,
+     se rellena con la misma foto desenfocada, así no quedan franjas. */
+  .campana-foto img { object-fit: contain; object-position: 50% 50%; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .campana-foto::before {
+    content: ''; position: absolute; inset: -2rem;
+    background: var(--foto-fondo) center / cover no-repeat;
+    filter: blur(1.5rem) saturate(0.9); transform: scale(1.1);
+  }
 
   .campana-etiqueta {
     position: absolute; z-index: 1; right: 0.75rem; top: 0.75rem;
@@ -67,8 +77,15 @@ const resaltada = palabras.length > 1 ? palabras.pop() : null;
     box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.12);
   }
   .campana-etiqueta :global(svg) { transition: transform 0.25s; }
-  /* Tablet vertical: usa la foto ancha (más alto útil) con el encuadre sobre el modelo */
-  @media (min-width: 48rem) { .campana-foto img { object-position: 82% 40%; } }
+  .campana-etiqueta { text-decoration: none; }
+  .campana-etiqueta:hover { background: #fff; }
+  .campana-etiqueta:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+  /* Tablet vertical: la foto ancha ENTERA (el recuadro toma la forma de la foto) */
+  @media (min-width: 48rem) {
+    .campana-foto { height: auto; min-height: 0; max-height: none; aspect-ratio: 1672 / 941; }
+    .campana-foto::before { display: none; }
+    .campana-foto img { object-fit: cover; object-position: 72% 50%; }
+  }
 
   .campana-texto { position: relative; z-index: 2; display: grid; gap: 0.875rem; padding: 1.25rem var(--margen) 1.75rem; }
   .campana-ante {
@@ -107,13 +124,12 @@ const resaltada = palabras.length > 1 ? palabras.pop() : null;
 
   /* ═════════ TABLET APAISADA y PC: foto ancha de fondo, texto encima a la izquierda ═════════ */
   @media (min-width: 48rem) and (orientation: landscape), (min-width: 64rem) {
-    .campana {
-      height: clamp(30rem, calc(100vh - var(--alto-header) - 2.375rem), 52rem);
-      height: clamp(30rem, calc(100svh - var(--alto-header) - 2.375rem), 52rem);
-    }
-    .campana-foto { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
-    /* La modelo está a la derecha: se mantiene a la vista aunque la pantalla sea más angosta */
-    .campana-foto img { object-position: 72% 40%; }
+    /* El alto sigue la forma de la foto (1672 × 941 → 56,28 % del ancho): se ve ENTERA,
+       de la cabeza a las zapatillas, sin recortes arriba ni abajo. Mínimo 30rem. */
+    .campana { height: max(30rem, 56.28vw); }
+    .campana-foto { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; }
+    /* Si la pantalla es muy angosta y alta, se recorta solo el costado vacío de la izquierda */
+    .campana-foto img { object-fit: cover; object-position: 72% 50%; }
     /* Velo claro a la izquierda para que el texto se lea perfecto sobre el hormigón */
     .campana-foto::after {
       content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -152,7 +168,6 @@ const resaltada = palabras.length > 1 ? palabras.pop() : null;
     .campana-foto:hover .campana-etiqueta :global(svg),
     .campana-cta:hover :global(svg) { transform: translateX(0.25rem); }
   }
-  .campana-foto:focus-visible { outline: 3px solid var(--texto); outline-offset: -3px; }
 
   /* ═════════ Entrada suave (se apaga con "reducir movimiento") ═════════ */
   @media (prefers-reduced-motion: no-preference) {
