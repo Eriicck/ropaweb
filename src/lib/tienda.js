@@ -5,7 +5,7 @@ export const TIENDA = {
   whatsapp: '5491124952866',
   envioGratisDesde: 100000,
   retiro: 'Local en Palermo, CABA',
-  instagram: 'https://www.instagram.com/',
+  instagram: 'https://www.instagram.com/', // ← poné acá tu cuenta (ej. https://www.instagram.com/streetcult) y aparece el ícono en el pie
 };
 
 // "slug" = cómo aparece la categoría en el link (sin tildes ni eñes)

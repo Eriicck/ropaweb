@@ -2,6 +2,8 @@
 import Icono from './Icono.jsx';
 import { TIENDA, CATEGORIAS } from '../lib/tienda.js';
 const anio = new Date().getFullYear();
+// El ícono de Instagram aparece solo cuando en tienda.js hay una cuenta real (ej. https://www.instagram.com/streetcult)
+const instagramReal = /instagram\.com\/[\w.]+/.test(TIENDA.instagram ?? '');
 ---
 <footer class="pie">
   <!-- Marca de agua: el nombre gigante en contorno, solo decorativo -->
@@ -14,9 +16,11 @@ const anio = new Date().getFullYear();
     <div class="pie-marca-chica">
       <p class="pie-logo">Street<span>Cult</span></p>
       <p class="pie-texto">Estética industrial y calidad premium. Diseñado para durar.</p>
-      <a class="pie-red" href={TIENDA.instagram} target="_blank" rel="noopener" aria-label="Instagram de Street Cult">
-        <Icono nombre="instagram" />
-      </a>
+      {instagramReal && (
+        <a class="pie-red" href={TIENDA.instagram} target="_blank" rel="noopener" aria-label="Instagram de Street Cult">
+          <Icono nombre="instagram" />
+        </a>
+      )}
     </div>
     <nav aria-label="Categorías">
       <h2 class="pie-titulo">Tienda</h2>
